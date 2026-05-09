@@ -1,0 +1,4194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-visual"/>
+<title>SKEIOS TOOL</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #050505;
+  --panel: #0d0d0d;
+  --panel2: #121212;
+  --border: #383838;
+  --border2: #484848;
+  --accent: #c0c0c0;
+  --accent2: #e8e8e8;
+  --accent3: #a0a0a0;
+  --green: #3dd68c;
+  --text: #ffffff;
+  --dim: #555555;
+  --error: #f06060;
+  --gold: #e8b84b;
+  --warning: #e8924a;
+  --silver: #c0c0c0;
+  --silver-bright: #e8e8e8;
+  --silver-dark: #888888;
+  --chrome: linear-gradient(135deg, #888 0%, #ddd 40%, #fff 50%, #ddd 60%, #888 100%);
+  --blue: #4ea8f0;
+  --cyan: #22d3ee;
+  --purple: #a78bfa;
+  --pink: #f472b6;
+  --orange: #fb923c;
+  --tab-h: 46px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Be Vietnam Pro',sans-serif;
+  font-size:16px;
+  min-height:100vh;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(200,200,200,0.04) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 90%, rgba(180,180,180,0.03) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 0%, rgba(255,255,255,0.05) 0%, transparent 50%),
+    linear-gradient(rgba(150,150,150,0.015) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(150,150,150,0.015) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,100% 100%,40px 40px,40px 40px;
+  pointer-events:none;z-index:0;
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.06) 3px,rgba(0,0,0,0.06) 4px);
+  pointer-events:none;z-index:0;
+}
+.container{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:28px 18px 60px;}
+
+/* ── HEADER ── */
+header{text-align:center;margin-bottom:28px;}
+.pixel-badge{
+  display:inline-block;
+  background:linear-gradient(135deg,#333,#666,#aaa,#666,#333);
+  color:#e8e8e8;
+  font-family:'Press Start 2P',monospace;font-size:8px;
+  padding:6px 16px;margin-bottom:16px;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,0.15);
+  box-shadow:0 4px 24px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.08) inset;
+  animation:pulse-badge 2s ease-in-out infinite;
+  letter-spacing:1px;
+}
+@keyframes pulse-badge{0%,100%{box-shadow:0 4px 24px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.08) inset;}50%{box-shadow:0 4px 40px rgba(0,0,0,0.8),0 0 40px rgba(200,200,200,0.1),0 0 0 1px rgba(255,255,255,0.15) inset;}}
+header h1{
+  font-family:'Press Start 2P',monospace;font-size:clamp(11px,2.5vw,20px);
+  background:linear-gradient(135deg,#aaa 0%,#fff 40%,#ccc 60%,#888 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  text-shadow:none;filter:drop-shadow(0 2px 8px rgba(255,255,255,0.2));
+  letter-spacing:1px;line-height:1.7;margin-bottom:12px;
+}
+.subtitle{font-size:14px;color:var(--dim);letter-spacing:3px;font-family:'Be Vietnam Pro',sans-serif;}
+.sk-logo{font-family:'Press Start 2P',monospace;font-size:32px;line-height:1;margin-bottom:12px;filter:drop-shadow(0 0 20px rgba(200,200,200,0.4));background:linear-gradient(135deg,#888,#fff,#aaa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* ── PANEL ── */
+.panel{
+  background:linear-gradient(180deg,#111111 0%,#0a0a0a 100%);
+  border:1px solid rgba(200,200,200,0.18);
+  border-radius:var(--radius);
+  padding:20px;margin-bottom:16px;position:relative;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.6),
+    0 4px 32px rgba(0,0,0,0.6),
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    inset 0 0 0 1px rgba(255,255,255,0.03);
+}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#555,#bbb,#fff,#bbb,#555,transparent);border-radius:var(--radius) var(--radius) 0 0;z-index:0;pointer-events:none;opacity:0.9;}
+.panel-title{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--cyan);margin-bottom:16px;display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;}
+.panel-title-inner{display:flex;align-items:center;gap:8px;}
+.panel-title-inner::before{content:'▶';color:var(--purple);font-size:7px;}
+
+/* ── DROP ZONE ── */
+.drop-zone{
+  border:2px dashed rgba(200,200,200,0.2);
+  border-radius:var(--radius);
+  padding:36px 20px;text-align:center;cursor:pointer;transition:all 0.3s;
+  background:rgba(255,255,255,0.015);
+  box-shadow:inset 0 2px 16px rgba(0,0,0,0.3);
+}
+.drop-zone:hover,.drop-zone.drag-over{
+  border-color:rgba(220,220,220,0.5);
+  background:rgba(255,255,255,0.035);
+  box-shadow:
+    0 0 32px rgba(200,200,200,0.08) inset,
+    0 0 0 1px rgba(255,255,255,0.06) inset;
+}
+.drop-zone-icon{margin-bottom:12px;animation:float 3s ease-in-out infinite;display:flex;align-items:center;justify-content:center;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.drop-zone p{font-size:14px;color:var(--dim);margin-bottom:8px;font-family:'Be Vietnam Pro',sans-serif;}
+.drop-zone .hint{font-size:15px;color:var(--cyan);}
+#fileInput{display:none;}
+.file-info{
+  background:linear-gradient(180deg,#0e0e0e 0%,#080808 100%);border:1px solid rgba(200,200,200,0.22);
+  border-radius:var(--radius-sm);padding:12px 16px;font-size:15px;
+  color:var(--silver);margin-top:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  font-family:'Be Vietnam Pro',sans-serif;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06),inset 0 2px 8px rgba(0,0,0,0.4);
+}
+.file-info.hidden{display:none!important;}
+
+/* ── SETTINGS ── */
+.method-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;}
+.method-label{font-size:14px;color:var(--silver);white-space:nowrap;flex-shrink:0;font-family:'Be Vietnam Pro',sans-serif;font-weight:600;}
+.method-btn{
+  background:linear-gradient(180deg,#1a1a1a 0%,#0a0a0a 100%);
+  border:1px solid rgba(200,200,200,0.15);color:var(--silver-dark);
+  font-family:'Be Vietnam Pro',sans-serif;font-size:14px;font-weight:500;
+  padding:8px 18px;cursor:pointer;border-radius:20px;transition:all 0.25s;
+  min-height:40px;min-width:60px;touch-action:manipulation;letter-spacing:0.3px;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06),0 2px 8px rgba(0,0,0,0.5);
+}
+.method-btn.active{
+  background:linear-gradient(180deg,#2a2a2a 0%,#111111 100%);
+  border-color:rgba(220,220,220,0.55);color:#f0f0f0;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.15),
+    0 0 20px rgba(200,200,200,0.2),
+    0 0 40px rgba(200,200,200,0.08),
+    0 4px 12px rgba(0,0,0,0.6);
+}
+.method-btn:hover:not(.active){border-color:rgba(200,200,200,0.35);color:var(--silver);background:linear-gradient(180deg,#222 0%,#111 100%);box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.08),0 0 12px rgba(200,200,200,0.12),0 2px 8px rgba(0,0,0,0.5);}
+.key-row{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+.key-row label{font-size:14px;color:var(--silver);white-space:nowrap;font-family:'Be Vietnam Pro',sans-serif;font-weight:600;}
+.key-input{
+  flex:1;min-width:120px;
+  background:linear-gradient(180deg,#0d0d0d 0%,#060606 100%);
+  border:1px solid rgba(200,200,200,0.18);
+  color:var(--accent2);font-family:'Share Tech Mono',monospace;font-size:15px;
+  padding:10px 14px;border-radius:var(--radius-sm);outline:none;transition:all 0.25s;
+  min-height:42px;touch-action:manipulation;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.key-input:focus{border-color:rgba(220,220,220,0.55);box-shadow:inset 0 2px 8px rgba(0,0,0,0.5),0 0 0 3px rgba(200,200,200,0.12),0 0 16px rgba(200,200,200,0.1);}
+.enc-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center;}
+.enc-select{
+  background:linear-gradient(180deg,#0d0d0d 0%,#060606 100%);border:1px solid rgba(200,200,200,0.18);color:var(--text);
+  font-family:'Be Vietnam Pro',sans-serif;font-size:15px;
+  padding:8px 12px;border-radius:var(--radius-sm);outline:none;cursor:pointer;
+  min-height:42px;touch-action:manipulation;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.enc-select:focus{border-color:rgba(220,220,220,0.5);box-shadow:inset 0 2px 8px rgba(0,0,0,0.5),0 0 0 3px rgba(200,200,200,0.1);}
+
+/* ── AUTO KEY BADGES ── */
+.auto-key-row{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:12px 14px;
+  background:linear-gradient(180deg,#0e0e0e 0%,#070707 100%);
+  border:1px solid rgba(200,200,200,0.15);
+  border-radius:var(--radius-sm);
+  margin-bottom:14px;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.auto-key-label{font-size:9px;color:var(--purple);white-space:nowrap;font-family:'Press Start 2P',monospace;letter-spacing:1px;}
+.key-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  font-family:'Be Vietnam Pro',sans-serif;font-size:15px;font-weight:500;
+  padding:6px 14px;border-radius:20px;
+  border:1px solid var(--border2);color:var(--dim);
+  background:rgba(0,0,0,0.2);
+  transition:all 0.3s;
+  position:relative;
+}
+.key-badge.active-key{
+  border-color:var(--cyan);
+  color:var(--cyan);
+  background:rgba(34,211,238,0.08);
+  box-shadow:0 0 16px rgba(34,211,238,0.25);
+}
+.key-badge.active-key::before{
+  content:'';
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--cyan);
+  animation:pulse-dot 1.2s ease-in-out infinite;
+  flex-shrink:0;
+}
+.key-badge.trying-key{
+  border-color:var(--warning);
+  color:var(--warning);
+  background:rgba(251,146,60,0.12);
+  box-shadow:0 0 16px rgba(251,146,60,0.25);
+  animation:blink-key 0.5s ease-in-out infinite;
+}
+@keyframes blink-key{0%,100%{opacity:1;}50%{opacity:0.5;}}
+.key-badge.success-key{
+  border-color:var(--green);
+  color:var(--green);
+  background:rgba(61,214,140,0.08);
+  box-shadow:0 0 16px rgba(61,214,140,0.2);
+}
+.key-badge.failed-key{
+  border-color:var(--error);
+  color:var(--error);
+  background:rgba(248,113,113,0.07);
+  opacity:0.6;
+}
+.key-badge-num{
+  font-size:10px;
+  background:rgba(167,139,250,0.2);
+  color:var(--purple);
+  padding:2px 6px;border-radius:8px;
+  font-family:'Press Start 2P',monospace;
+}
+.key-status-text{font-size:14px;color:var(--dim);margin-left:4px;font-family:'Be Vietnam Pro',sans-serif;}
+.auto-key-arrow{color:var(--cyan);font-size:14px;animation:arrow-pulse 1s ease-in-out infinite;display:none;}
+.auto-key-arrow.show{display:inline-block;}
+@keyframes arrow-pulse{0%,100%{transform:translateX(0);}50%{transform:translateX(4px);}}
+
+/* ── METHOD INDICATOR BAR ── */
+.method-indicator-bar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:8px 14px;margin-bottom:8px;
+  background:linear-gradient(180deg,#0e0e0e 0%,#070707 100%);
+  border-radius:var(--radius-sm);
+  border:1px solid rgba(200,200,200,0.15);
+  flex-shrink:0;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.method-ind-label{
+  font-family:'Press Start 2P',monospace;font-size:6px;
+  color:var(--silver-dark);white-space:nowrap;letter-spacing:1px;flex-shrink:0;
+}
+.method-ind-chip{
+  font-family:'Be Vietnam Pro',sans-serif;font-size:15px;font-weight:500;
+  padding:5px 14px;border-radius:20px;border:1px solid;
+  transition:all 0.3s;
+}
+.method-ind-chip.none{border-color:var(--border2);color:var(--dim);}
+.method-ind-chip.des{
+  border-color:var(--cyan);color:var(--cyan);
+  background:rgba(34,211,238,0.07);
+  box-shadow:0 0 12px rgba(34,211,238,0.2);
+}
+.method-ind-chip.xor{
+  border-color:var(--green);color:var(--green);
+  background:rgba(61,214,140,0.07);
+  box-shadow:0 0 12px rgba(61,214,140,0.18);
+}
+.method-ind-chip.trying{
+  border-color:var(--orange);color:var(--orange);
+  background:rgba(251,146,60,0.08);
+  animation:blink-key 0.6s ease-in-out infinite;
+}
+
+.xor-section{
+  border:1px solid rgba(61,214,140,0.2);
+  border-radius:var(--radius-sm);
+  padding:14px 16px;
+  background:linear-gradient(180deg,#0a100e 0%,#060808 100%);
+  margin-bottom:14px;
+  position:relative;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 2px 8px rgba(0,0,0,0.4);
+}
+.xor-section::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,rgba(61,214,140,0.6),rgba(34,211,238,0.4),rgba(61,214,140,0.1));
+  border-radius:var(--radius-sm) var(--radius-sm) 0 0;
+}
+.xor-section-title{
+  font-family:'Press Start 2P',monospace;font-size:7px;color:var(--green);
+  letter-spacing:1px;margin-bottom:12px;
+  display:flex;align-items:center;gap:6px;
+}
+.xor-section-title::before{content:'▶';color:var(--green);font-size:6px;}
+.xor-key-row{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;
+}
+.xor-key-label{font-size:14px;color:var(--green);white-space:nowrap;font-family:'Be Vietnam Pro',sans-serif;font-weight:600;opacity:0.9;}
+.xor-key-input{
+  flex:1;min-width:200px;background:linear-gradient(180deg,#0d0d0d 0%,#060606 100%);border:1px solid rgba(61,214,140,0.3);
+  color:var(--green);font-family:'Share Tech Mono',monospace;font-size:14px;
+  padding:9px 12px;border-radius:var(--radius-sm);outline:none;transition:all 0.25s;
+  min-height:40px;touch-action:manipulation;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.5);
+}
+.xor-key-input:focus{border-color:var(--green);box-shadow:inset 0 2px 8px rgba(0,0,0,0.5),0 0 0 3px rgba(61,214,140,0.12),0 0 16px rgba(61,214,140,0.15);}
+.xor-key-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:'Be Vietnam Pro',sans-serif;font-size:15px;font-weight:500;
+  padding:6px 14px;border-radius:20px;
+  border:1px solid rgba(61,214,140,0.4);color:var(--green);
+  background:rgba(61,214,140,0.07);
+  white-space:nowrap;flex-shrink:0;
+}
+.xor-key-badge .xor-tag{
+  font-size:7px;background:rgba(61,214,140,0.2);padding:2px 6px;
+  border-radius:8px;font-family:'Press Start 2P',monospace;
+}
+.xor-preview-row{
+  font-size:12px;color:var(--dim);margin-bottom:0;padding:0 2px;
+  font-family:'Share Tech Mono',monospace;word-break:break-all;
+  line-height:1.7;
+}
+.xor-preview-row span{color:var(--green);opacity:0.9;}
+
+/* ── VIVID BUTTON COLORS ── */
+.btn-decrypt{border-color:rgba(34,211,238,0.5);color:#e0f8fd;background:linear-gradient(180deg,#0e2428 0%,#050f10 100%);}
+.btn-decrypt:hover,.btn-decrypt:active{background:linear-gradient(180deg,#152e33 0%,#081417 100%);border-color:var(--cyan);box-shadow:0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(34,211,238,0.15),0 0 24px rgba(34,211,238,0.4),0 4px 20px rgba(0,0,0,0.6);}
+.btn-encrypt{border-color:rgba(244,114,182,0.5);color:#fde8f1;background:linear-gradient(180deg,#28101e 0%,#100510 100%);}
+.btn-encrypt:hover,.btn-encrypt:active{background:linear-gradient(180deg,#321426 0%,#140812 100%);border-color:var(--pink);box-shadow:0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(244,114,182,0.15),0 0 24px rgba(244,114,182,0.4),0 4px 20px rgba(0,0,0,0.6);}
+.btn-primary{border-color:rgba(167,139,250,0.5);color:#ede8fd;background:linear-gradient(180deg,#1a1428 0%,#0a0810 100%);}
+.btn-primary:hover,.btn-primary:active{background:linear-gradient(180deg,#221932 0%,#0e0b18 100%);border-color:var(--purple);box-shadow:0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(167,139,250,0.15),0 0 24px rgba(167,139,250,0.4),0 4px 20px rgba(0,0,0,0.6);}
+.btn-green{border-color:rgba(61,214,140,0.5);color:#e0fdf0;background:linear-gradient(180deg,#0e2418 0%,#050f09 100%);}
+.btn-green:hover,.btn-green:active{background:linear-gradient(180deg,#122e1f 0%,#081410 100%);border-color:var(--green);box-shadow:0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(61,214,140,0.15),0 0 24px rgba(61,214,140,0.35),0 4px 20px rgba(0,0,0,0.6);}
+.btn-danger{border-color:rgba(240,96,96,0.5);color:#fde8e8;background:linear-gradient(180deg,#280a0a 0%,#100505 100%);}
+.btn-danger:hover,.btn-danger:active{background:linear-gradient(180deg,#320d0d 0%,#140707 100%);border-color:var(--error);box-shadow:0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(240,96,96,0.15),0 0 24px rgba(240,96,96,0.35),0 4px 20px rgba(0,0,0,0.6);}
+.btn-warning{border-color:rgba(251,146,60,0.5);color:#fdf0e0;background:linear-gradient(180deg,#281608 0%,#100904 100%);}
+.btn-warning:hover,.btn-warning:active{background:linear-gradient(180deg,#321c0a 0%,#140d05 100%);border-color:var(--orange);box-shadow:0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(251,146,60,0.15),0 0 24px rgba(251,146,60,0.35),0 4px 20px rgba(0,0,0,0.6);}
+.btn-xor-dec{border-color:rgba(34,211,238,0.45);color:#e0f8fd;background:linear-gradient(180deg,#0e2428 0%,#050f10 100%);}
+.btn-xor-dec:hover,.btn-xor-dec:active{background:linear-gradient(180deg,#152e33 0%,#081417 100%);border-color:var(--cyan);box-shadow:0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(34,211,238,0.12),0 0 20px rgba(34,211,238,0.35),0 4px 20px rgba(0,0,0,0.6);}
+.btn-xor-enc{border-color:rgba(61,214,140,0.45);color:#e0fdf0;background:linear-gradient(180deg,#0e2418 0%,#050f09 100%);}
+.btn-xor-enc:hover,.btn-xor-enc:active{background:linear-gradient(180deg,#122e1f 0%,#081410 100%);border-color:var(--green);box-shadow:0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(61,214,140,0.12),0 0 20px rgba(61,214,140,0.3),0 4px 20px rgba(0,0,0,0.6);}
+.actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:8px;
+  flex-shrink:0;
+}
+.btn{
+  background:linear-gradient(180deg,#1e1e1e 0%,#080808 100%);
+  border:1px solid rgba(200,200,200,0.2);color:var(--text);
+  font-family:'Be Vietnam Pro',sans-serif;font-size:15px;font-weight:600;
+  padding:9px 12px;cursor:pointer;border-radius:var(--radius-sm);
+  transition:all 0.25s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  position:relative;overflow:hidden;
+  min-height:40px;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+  white-space:nowrap;
+  letter-spacing:0.3px;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.5),
+    inset 0 1px 0 rgba(255,255,255,0.09),
+    inset 0 -1px 0 rgba(0,0,0,0.3),
+    0 4px 16px rgba(0,0,0,0.6);
+}
+.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.09) 0%,rgba(255,255,255,0.03) 40%,transparent 60%);pointer-events:none;}
+.btn:active{transform:scale(0.96);box-shadow:0 0 0 1px rgba(0,0,0,0.6),inset 0 2px 6px rgba(0,0,0,0.5),0 1px 4px rgba(0,0,0,0.6);}
+/* Ripple for regular buttons */
+.btn-ripple{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.35) 0%,rgba(255,255,255,0) 70%);pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:btn-ripple-anim 0.55s ease-out forwards;}
+@keyframes btn-ripple-anim{0%{transform:translate(-50%,-50%) scale(0);opacity:0.7;}100%{transform:translate(-50%,-50%) scale(5);opacity:0;}}
+.btn-main-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:10px;
+  flex-shrink:0;
+}
+.btn-main{
+  min-height:50px;
+  font-family:'Press Start 2P',monospace;
+  font-size:9px;
+  border-radius:var(--radius-sm);
+  letter-spacing:0.5px;
+}
+
+/* ── SEARCH BAR ── */
+.search-row{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+.search-input{
+  flex:1;min-width:100px;background:linear-gradient(180deg,#0d0d0d 0%,#060606 100%);border:1px solid rgba(200,200,200,0.18);
+  color:var(--text);font-family:'Be Vietnam Pro',sans-serif;font-size:15px;
+  padding:10px 14px;border-radius:var(--radius-sm);outline:none;transition:all 0.25s;
+  min-height:44px;touch-action:manipulation;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.search-input:focus{border-color:rgba(220,220,220,0.5);box-shadow:inset 0 2px 8px rgba(0,0,0,0.5),0 0 0 3px rgba(200,200,200,0.1),0 0 16px rgba(200,200,200,0.08);}
+.search-btn{
+  background:linear-gradient(180deg,#1e1e1e 0%,#0a0a0a 100%);
+  border:1px solid rgba(200,200,200,0.28);color:var(--silver);
+  font-family:'Be Vietnam Pro',sans-serif;font-size:14px;font-weight:500;
+  padding:10px 14px;cursor:pointer;border-radius:var(--radius-sm);transition:all 0.25s;
+  white-space:nowrap;min-height:44px;min-width:44px;touch-action:manipulation;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.08),0 4px 16px rgba(0,0,0,0.6);
+}
+.search-btn:hover{border-color:rgba(220,220,220,0.55);color:#fff;background:linear-gradient(180deg,#282828 0%,#111 100%);box-shadow:0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.12),0 0 20px rgba(200,200,200,0.2),0 4px 16px rgba(0,0,0,0.6);}
+.search-opts{display:flex;gap:14px;margin-bottom:10px;flex-wrap:wrap;align-items:center;}
+.search-opts label{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--text);cursor:pointer;font-family:'Be Vietnam Pro',sans-serif;}
+.search-opts input[type=checkbox]{accent-color:var(--silver);width:15px;height:15px;}
+.match-count{font-size:15px;color:var(--gold);margin-left:4px;font-family:'Be Vietnam Pro',sans-serif;font-weight:600;}
+
+.tab-editor-wrapper{
+  position:sticky;top:0;z-index:50;
+  min-height:840px;
+  display:flex;flex-direction:column;margin-bottom:14px;
+  will-change:transform;
+  -webkit-transform:translateZ(0);transform:translateZ(0);
+}
+
+/* ── EDITOR TOP CONTROLS ── */
+.editor-top-controls{
+  background:linear-gradient(180deg,#111111 0%,#0a0a0a 100%);
+  border:1px solid rgba(200,200,200,0.18);border-bottom:none;
+  border-radius:var(--radius) var(--radius) 0 0;
+  padding:12px 16px 10px;
+  flex-shrink:0;
+  position:relative;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.08),0 4px 16px rgba(0,0,0,0.4);
+}
+.editor-top-controls::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,#555,#bbb,#fff,#bbb,#555,transparent);
+  border-radius:var(--radius) var(--radius) 0 0;pointer-events:none;opacity:0.9;
+}
+
+/* ── TAB BAR ── */
+.tab-bar-wrap{
+  display:flex;align-items:center;background:rgba(5,5,5,0.98);
+  border:1px solid rgba(200,200,200,0.15);border-bottom:none;border-top:none;
+  border-radius:0;
+  position:relative;z-index:500;overflow:visible;user-select:none;
+  box-shadow:0 2px 16px rgba(0,0,0,0.6);height:var(--tab-h);flex-shrink:0;
+}
+.tab-nav-btn{
+  flex-shrink:0;background:transparent;border:none;
+  color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:15px;
+  padding:0 12px;height:var(--tab-h);cursor:pointer;
+  transition:color 0.2s,background 0.2s;
+  display:flex;align-items:center;justify-content:center;min-width:42px;touch-action:manipulation;
+}
+.tab-nav-btn:hover:not(:disabled){color:var(--silver);background:rgba(200,200,200,0.06);}
+.tab-nav-btn:disabled{color:var(--border2);cursor:default;opacity:0.35;}
+.tab-nav-btn.prev-btn{border-right:1px solid rgba(200,200,200,0.12);}
+.tab-nav-btn.next-btn{border-left:1px solid rgba(200,200,200,0.12);}
+.tab-scroll-container{flex:1;overflow-x:auto;overflow-y:hidden;display:flex;align-items:stretch;scrollbar-width:none;-ms-overflow-style:none;}
+.tab-scroll-container::-webkit-scrollbar{display:none;}
+.tab-list{display:flex;align-items:stretch;min-width:max-content;height:var(--tab-h);}
+.tab-item{
+  display:flex;align-items:center;border-right:1px solid rgba(200,200,200,0.1);
+  background:rgba(0,0,0,0.2);cursor:pointer;transition:all 0.2s;
+  position:relative;flex-shrink:0;height:var(--tab-h);touch-action:manipulation;
+}
+.tab-item:hover{background:rgba(200,200,200,0.05);}
+.tab-item.active{background:linear-gradient(180deg,#1a1a1a 0%,#111 100%);border-bottom:2px solid rgba(200,200,200,0.7);}
+.tab-item.active::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,#888,#ddd,#888,transparent);}
+.tab-item.drag-over-left{box-shadow:-3px 0 0 0 var(--silver);}
+.tab-item.drag-over-right{box-shadow:3px 0 0 0 var(--silver);}
+.tab-item.dragging{opacity:0.35;background:rgba(200,200,200,0.03);}
+.tab-rename-btn{
+  flex-shrink:0;background:transparent;border:none;color:var(--dim);
+  font-size:11px;padding:0 4px;cursor:pointer;height:var(--tab-h);line-height:var(--tab-h);
+  opacity:0;transition:opacity 0.2s,color 0.2s;display:flex;align-items:center;
+}
+.tab-item:hover .tab-rename-btn,.tab-item.active .tab-rename-btn{opacity:0.6;}
+.tab-rename-btn:hover{color:var(--silver)!important;opacity:1!important;}
+.tab-name{
+  font-family:'Be Vietnam Pro',sans-serif;font-size:14px;font-weight:500;
+  color:var(--dim);padding:0 4px 0 12px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:130px;min-width:50px;line-height:var(--tab-h);
+}
+.tab-item.active .tab-name{color:var(--silver-bright);}
+.tab-name-input{
+  background:linear-gradient(180deg,#0d0d0d 0%,#060606 100%);border:1px solid rgba(200,200,200,0.35);border-radius:var(--radius-xs);
+  outline:none;font-family:'Be Vietnam Pro',sans-serif;font-size:15px;color:var(--silver-bright);
+  padding:0 8px;max-width:130px;min-width:60px;height:28px;margin:0 4px;caret-color:var(--silver);
+  box-shadow:inset 0 1px 4px rgba(0,0,0,0.5);
+}
+.tab-close{
+  background:transparent;border:none;color:var(--dim);font-size:14px;cursor:pointer;
+  padding:0 10px 0 2px;line-height:var(--tab-h);height:var(--tab-h);transition:color 0.2s;flex-shrink:0;
+  touch-action:manipulation;min-width:32px;text-align:center;
+}
+.tab-close:hover{color:var(--error);}
+.tab-add-btn{
+  flex-shrink:0;background:transparent;border:none;border-left:1px solid rgba(200,200,200,0.1);
+  color:var(--silver-dark);font-size:20px;padding:0 16px;height:var(--tab-h);cursor:pointer;
+  transition:color 0.2s,background 0.2s;display:flex;align-items:center;justify-content:center;
+  touch-action:manipulation;min-width:48px;
+}
+.tab-add-btn:hover{background:rgba(200,200,200,0.06);color:var(--silver-bright);}
+.tab-dropdown-wrap{position:relative;flex-shrink:0;border-left:1px solid rgba(200,200,200,0.1);}
+.tab-dropdown-btn{
+  background:transparent;border:none;color:var(--dim);
+  font-family:'Be Vietnam Pro',sans-serif;font-size:15px;
+  padding:0 14px;height:var(--tab-h);cursor:pointer;
+  transition:color 0.2s,background 0.2s;
+  display:flex;align-items:center;gap:7px;white-space:nowrap;touch-action:manipulation;
+}
+.tab-dropdown-btn:hover,.tab-dropdown-btn.open{color:var(--silver);background:rgba(200,200,200,0.05);}
+.tab-dropdown-btn .dd-count{background:rgba(200,200,200,0.12);color:var(--silver);font-size:10px;padding:2px 6px;border-radius:10px;min-width:20px;text-align:center;font-weight:600;}
+.tab-dropdown-menu{
+  position:absolute;top:calc(100% + 4px);right:0;
+  background:linear-gradient(180deg,#181818 0%,#0e0e0e 100%);border:1px solid rgba(200,200,200,0.2);border-radius:var(--radius-sm);
+  z-index:9999;min-width:250px;max-height:340px;overflow-y:auto;
+  box-shadow:0 16px 48px rgba(0,0,0,0.9),0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06);display:none;animation:dd-appear 0.15s ease;
+}
+.tab-dropdown-menu.open{display:block;}
+@keyframes dd-appear{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.dd-header{padding:12px 16px;font-size:10px;color:var(--silver);border-bottom:1px solid rgba(200,200,200,0.12);font-family:'Press Start 2P',monospace;letter-spacing:1px;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:space-between;}
+.tab-dd-item{display:flex;align-items:center;gap:10px;padding:13px 16px;font-size:15px;cursor:pointer;transition:background 0.15s;color:var(--dim);font-family:'Be Vietnam Pro',sans-serif;border-bottom:1px solid rgba(200,200,200,0.06);min-height:50px;touch-action:manipulation;overflow:hidden;min-width:0;}
+.tab-dd-item:last-child{border-bottom:none;}
+.tab-dd-item:hover{background:rgba(200,200,200,0.05);color:var(--silver-bright);}
+.tab-dd-item.active{background:rgba(200,200,200,0.06);color:var(--silver-bright);}
+.tab-dd-item .dd-num{color:var(--silver-dark);font-size:10px;flex-shrink:0;background:rgba(200,200,200,0.1);padding:2px 7px;border-radius:8px;min-width:24px;text-align:center;font-weight:600;}
+.tab-dd-item .dd-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.tab-dd-item .dd-active-dot{width:7px;height:7px;border-radius:50%;background:var(--silver-bright);flex-shrink:0;display:none;box-shadow:0 0 8px rgba(200,200,200,0.6);}
+.tab-dd-item.active .dd-active-dot{display:block;}
+
+/* ── EDITOR OUTER ── */
+.editor-outer{
+  background:linear-gradient(180deg,#0e0e0e 0%,#080808 100%);border:1px solid rgba(200,200,200,0.18);border-top:none;
+  border-radius:0 0 var(--radius) var(--radius);padding:10px 14px 8px;position:relative;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5),inset 0 -1px 0 rgba(255,255,255,0.04);
+  flex:1 1 0;display:flex;flex-direction:column;overflow:hidden;min-height:0;
+}
+.editor-outer::before{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,#333,#888,#333);
+  border-radius:0 0 var(--radius) var(--radius);z-index:0;pointer-events:none;
+}
+.editor-toolbar{
+  display:flex;align-items:center;gap:8px;margin-bottom:8px;
+  flex-wrap:wrap;justify-content:space-between;flex-shrink:0;
+}
+.editor-toolbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.panel-header-row{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--cyan);display:flex;align-items:center;gap:8px;}
+.panel-header-row::before{content:'▶';color:var(--purple);font-size:7px;}
+.editor-mode-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(180deg,#1a1a1a 0%,#0a0a0a 100%);border:1px solid rgba(200,200,200,0.15);color:var(--dim);
+  font-family:'Be Vietnam Pro',sans-serif;font-size:15px;font-weight:500;
+  padding:7px 14px;cursor:pointer;border-radius:20px;transition:all 0.25s;
+  user-select:none;min-height:36px;touch-action:manipulation;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06),0 2px 8px rgba(0,0,0,0.5);
+}
+.editor-mode-btn .mode-dot{width:7px;height:7px;border-radius:50%;background:var(--dim);transition:background 0.2s;flex-shrink:0;}
+.editor-mode-btn.edit-active{border-color:rgba(244,114,182,0.55);color:var(--pink);background:linear-gradient(180deg,#1e0d16 0%,#0d0508 100%);box-shadow:0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(244,114,182,0.12),0 0 16px rgba(244,114,182,0.3),0 2px 8px rgba(0,0,0,0.5);}
+.editor-mode-btn.edit-active .mode-dot{background:var(--pink);}
+.editor-mode-btn.view-active{border-color:rgba(34,211,238,0.55);color:var(--cyan);background:linear-gradient(180deg,#0d1e22 0%,#050d10 100%);box-shadow:0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(34,211,238,0.12),0 0 16px rgba(34,211,238,0.25),0 2px 8px rgba(0,0,0,0.5);}
+.editor-mode-btn.view-active .mode-dot{background:var(--cyan);}
+/* ── EDITOR ICON BUTTONS (copy/paste in toolbar) ── */
+.editor-icon-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;
+  background:linear-gradient(180deg,#1a1a1a 0%,#0a0a0a 100%);
+  border:1px solid rgba(200,200,200,0.18);
+  border-radius:var(--radius-xs);
+  color:var(--silver-dark);cursor:pointer;
+  transition:all 0.22s;flex-shrink:0;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.07),0 2px 8px rgba(0,0,0,0.5);
+  position:relative;overflow:hidden;
+}
+.editor-icon-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.07) 0%,transparent 60%);pointer-events:none;}
+.editor-icon-btn:hover{
+  border-color:rgba(220,220,220,0.4);color:var(--silver-bright);
+  background:linear-gradient(180deg,#252525 0%,#111 100%);
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.1),0 0 14px rgba(200,200,200,0.18),0 2px 8px rgba(0,0,0,0.5);
+}
+.editor-icon-btn:active{transform:scale(0.93);}
+
+.readonly-badge{display:none;font-size:11px;color:var(--cyan);border:1px solid rgba(34,211,238,0.3);border-radius:20px;padding:3px 10px;letter-spacing:0.5px;background:rgba(34,211,238,0.06);font-family:'Be Vietnam Pro',sans-serif;align-items:center;gap:5px;}
+.readonly-badge.show{display:inline-flex;}
+.edited-badge{display:none;font-size:11px;color:var(--warning);border:1px solid rgba(200,144,90,0.4);border-radius:20px;padding:3px 10px;letter-spacing:0.5px;background:rgba(200,144,90,0.08);animation:blink-key 1.5s ease-in-out infinite;font-family:'Be Vietnam Pro',sans-serif;align-items:center;gap:5px;}
+.edited-badge.show{display:inline-flex;}
+
+/* ══════════════════════════════════════════════
+   FLOATING ACTION FABs — Decrypt / Encrypt
+   Small circular icon buttons — bottom left
+══════════════════════════════════════════════ */
+.action-fab-group {
+  position: fixed;
+  bottom: 24px;
+  left: 18px;
+  z-index: 9997;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: flex-end;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+
+/* Small circular icon button */
+.action-fab-btn {
+  flex: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  overflow: hidden;
+  outline: none;
+  background: linear-gradient(135deg, #444 0%, #888 25%, #ddd 45%, #fff 50%, #ddd 55%, #888 75%, #555 100%);
+  background-size: 400% 400%;
+  animation: lm-gradient-shift 4s ease infinite;
+  transition: transform 0.15s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.3),
+    0 9px 9px 0 rgba(0,0,0,0.12),
+    0 2px 5px 0 rgba(0,0,0,0.15);
+}
+
+/* Circular inner dark pill */
+.action-fab-inner {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: linear-gradient(180deg, #202020 0%, #000000 100%);
+  border-radius: 50%;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  border: 1px solid rgba(255,255,255,0.07);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), inset 0 -1px 0 rgba(0,0,0,0.3);
+}
+
+/* Decrypt — cyan accent */
+.decrypt-fab .action-fab-inner svg { color: var(--cyan); }
+
+/* Encrypt — pink accent */
+.encrypt-fab .action-fab-inner svg { color: var(--pink); }
+
+/* Hide text labels — icon only */
+.action-fab-label { display: none; }
+
+/* Remove old glow element */
+.action-fab-glow { display: none; }
+
+.action-fab-btn:hover { transform: translateY(-2px) scale(1.06); box-shadow: 0 0 0 1px rgba(0,0,0,0.4), 0 12px 24px rgba(0,0,0,0.5), 0 3px 8px rgba(0,0,0,0.4); }
+.action-fab-btn:active { transform: scale(0.93) translateY(0); }
+
+@media (max-width: 600px) {
+  .action-fab-group { bottom: 18px; left: 14px; gap: 8px; }
+}
+
+/* ── FAB ROW — search FAB + tab-list FAB cùng hàng, cố định góc dưới phải ── */
+#fabRow {
+  position: fixed;
+  bottom: 24px; right: 18px;
+  z-index: 9998;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: flex-end;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+@media (max-width: 600px) { #fabRow { bottom: 18px; right: 14px; gap: 8px; } }
+
+/* ── TAB LIST FAB — small circular icon button ── */
+.tab-fab-wrapper {
+  position: relative;
+  display: inline-block;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+  flex-shrink: 0;
+}
+.tab-fab-3d {
+  position: relative;
+  width: 46px; height: 46px;
+  transform-style: preserve-3d;
+}
+.tab-fab-label {
+  position: absolute; top: 0; left: 0;
+  width: 46px; height: 46px;
+  display: flex; align-items: center; justify-content: center; gap: 0;
+  transform: translateZ(20px);
+  z-index: 30; pointer-events: none;
+}
+.tab-fab-icon { color: #666; flex-shrink: 0; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5)); }
+.tab-fab-text { display: none; }
+.tab-fab-count {
+  position: absolute;
+  top: -4px; right: -4px;
+  background: rgba(200,200,200,0.85); color: #111;
+  font-size: 9px; font-weight: 700;
+  padding: 1px 5px; border-radius: 8px;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  min-width: 16px; text-align: center;
+  border: 1px solid rgba(0,0,0,0.3);
+  line-height: 14px;
+}
+.tab-fab-inner-wrap {
+  position: absolute; top: 0; left: 0;
+  width: 46px; height: 46px;
+  transform: translateZ(10px); z-index: 20;
+  transition: transform 0.15s cubic-bezier(0.4,0,0.2,1);
+}
+.tab-fab-wrapper.tab-fab-pressed .tab-fab-inner-wrap {
+  transform: translateZ(10px) translateY(1px) scale(0.93);
+}
+.tab-fab-dark-pill {
+  width: calc(100% - 4px); height: calc(100% - 4px); margin: 2px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #202020 0%, #000000 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  transition: box-shadow 0.15s;
+}
+.tab-fab-wrapper.tab-fab-pressed .tab-fab-dark-pill {
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 2px rgba(0,0,0,0.3);
+}
+.tab-fab-base {
+  position: absolute; top: 0; left: 0;
+  width: 46px; height: 46px;
+  transform: translateZ(0); z-index: 10;
+  transition: transform 0.15s cubic-bezier(0.4,0,0.2,1);
+}
+.tab-fab-wrapper.tab-fab-pressed .tab-fab-base {
+  transform: translateZ(0) translateY(1px) scale(0.93);
+}
+.tab-fab-ring {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #444 0%, #888 25%, #ddd 45%, #fff 50%, #ddd 55%, #888 75%, #555 100%);
+  background-size: 400% 400%;
+  animation: lm-gradient-shift 4s ease infinite;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.3),
+    0 20px 12px 0 rgba(0,0,0,0.08),
+    0 9px 9px 0 rgba(0,0,0,0.12),
+    0 2px 5px 0 rgba(0,0,0,0.15);
+  transition: box-shadow 0.15s;
+}
+.tab-fab-wrapper:hover .tab-fab-ring {
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.4), 0 8px 5px 0 rgba(0,0,0,0.1), 0 4px 4px 0 rgba(0,0,0,0.15), 0 1px 2px 0 rgba(0,0,0,0.2);
+}
+.tab-fab-wrapper.tab-fab-pressed .tab-fab-ring {
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 1px 2px 0 rgba(0,0,0,0.3);
+}
+.tab-fab-hit {
+  position: absolute; top: 0; left: 0;
+  width: 46px; height: 46px;
+  background: transparent; border: none; cursor: pointer;
+  outline: none; z-index: 40;
+  transform: translateZ(25px);
+  overflow: hidden; border-radius: 50%;
+}
+/* Dropdown for tab FAB — opens upward */
+.tab-fab-dropdown {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  right: -120px;
+  background: linear-gradient(180deg,#181818 0%,#0e0e0e 100%);
+  border: 1px solid rgba(200,200,200,0.2);
+  border-radius: var(--radius-sm);
+  z-index: 9999;
+  width: 300px; max-width: calc(100vw - 32px); max-height: 380px;
+  overflow: hidden;
+  display: none;
+  flex-direction: column;
+  box-shadow: 0 -8px 48px rgba(0,0,0,0.9), 0 0 0 1px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+  animation: dd-appear 0.15s ease;
+}
+.tab-fab-dropdown.open { display: flex; }
+.tab-dd-sticky-top {
+  flex-shrink: 0;
+  background: linear-gradient(180deg,#181818 0%,#121212 100%);
+  border-bottom: 1px solid rgba(200,200,200,0.12);
+  z-index: 1;
+}
+.tab-dd-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(0,0,0,0.3);
+  border-top: 1px solid rgba(200,200,200,0.08);
+}
+.tab-dd-action-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.2s;
+  border: 1px solid;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+.tab-dd-action-btn.new-tab {
+  background: rgba(61,214,140,0.07);
+  border-color: rgba(61,214,140,0.28);
+  color: var(--green);
+}
+.tab-dd-action-btn.new-tab:hover {
+  background: rgba(61,214,140,0.15);
+  border-color: rgba(61,214,140,0.55);
+}
+.tab-dd-action-btn.close-all {
+  background: rgba(240,96,96,0.07);
+  border-color: rgba(240,96,96,0.25);
+  color: var(--error);
+}
+.tab-dd-action-btn.close-all:hover {
+  background: rgba(240,96,96,0.15);
+  border-color: rgba(240,96,96,0.5);
+}
+.tab-dd-list-scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(200,200,200,0.15) transparent;
+}
+.tab-dd-list-scroll::-webkit-scrollbar { width: 4px; }
+.tab-dd-list-scroll::-webkit-scrollbar-track { background: transparent; }
+.tab-dd-list-scroll::-webkit-scrollbar-thumb { background: rgba(200,200,200,0.18); border-radius: 2px; }
+@media (max-width: 600px) {
+  .tab-fab-3d, .tab-fab-label, .tab-fab-inner-wrap, .tab-fab-base { width: 44px; height: 44px; }
+  .tab-fab-ring, .tab-fab-hit { width: 44px; height: 44px; }
+}
+
+/* ── LIQUID METAL SEARCH FAB
+   Port của jolyui.dev/docs/components/buttons/liquid-metal-button
+   sang Vanilla JS + WebGL (@paper-design/shaders CDN)
+══════════════════════════════════════════════ */
+/* Canvas style injected by ShaderMount */
+.lm-shader-canvas canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  border-radius: inherit !important;
+}
+@keyframes lm-ripple-anim {
+  0%   { transform: translate(-50%,-50%) scale(0); opacity: 0.6; }
+  100% { transform: translate(-50%,-50%) scale(4); opacity: 0; }
+}
+@keyframes lm-gradient-shift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Outer positioning wrapper — now inside #fabRow */
+.lm-fab-wrapper {
+  position: relative;
+  display: inline-block;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+
+/* 3D container — switches width/height on .active */
+.lm-btn-3d {
+  position: relative;
+  width: 162px; height: 46px;
+  transform-style: preserve-3d;
+  transition: width 0.4s cubic-bezier(0.34,1.56,0.64,1),
+              height 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.lm-fab-wrapper.active .lm-btn-3d { width: 52px; height: 52px; }
+
+/* ── Layer Z+20: icon + label ── */
+.lm-label-layer {
+  position: absolute; top: 0; left: 0;
+  width: 162px; height: 46px;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  transform-style: preserve-3d;
+  transform: translateZ(20px);
+  z-index: 30; pointer-events: none;
+  transition: width 0.4s cubic-bezier(0.34,1.56,0.64,1),
+              height 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.lm-fab-wrapper.active .lm-label-layer { width: 52px; height: 52px; }
+
+/* Search icon (shown when closed) */
+.lm-icon-search {
+  flex-shrink: 0;
+  color: #666;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+  transition: opacity 0.25s, transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.lm-fab-wrapper.active .lm-icon-search {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+
+/* Close (✕) icon (shown when open) */
+.lm-icon-close {
+  position: absolute;
+  color: #666;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+  transition: opacity 0.25s, transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.lm-fab-wrapper.active .lm-icon-close {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+/* Label text */
+.lm-fab-text {
+  font-size: 14px;
+  color: #666;
+  font-weight: 400;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  white-space: nowrap;
+  max-width: 110px;
+  overflow: hidden;
+  transition: opacity 0.2s, max-width 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.lm-fab-wrapper.active .lm-fab-text { opacity: 0; max-width: 0; }
+
+/* ── Layer Z+10: inner dark pill ── */
+.lm-inner-wrap {
+  position: absolute; top: 0; left: 0;
+  width: 162px; height: 46px;
+  transform-style: preserve-3d;
+  transform: translateZ(10px);
+  z-index: 20;
+  transition: width 0.4s cubic-bezier(0.34,1.56,0.64,1),
+              height 0.4s cubic-bezier(0.34,1.56,0.64,1),
+              transform 0.15s cubic-bezier(0.4,0,0.2,1);
+}
+.lm-fab-wrapper.active .lm-inner-wrap { width: 52px; height: 52px; }
+.lm-fab-wrapper.lm-pressed .lm-inner-wrap {
+  transform: translateZ(10px) translateY(1px) scale(0.98);
+}
+
+.lm-dark-pill {
+  width: calc(100% - 4px); height: calc(100% - 4px);
+  margin: 2px;
+  border-radius: 100px;
+  background: linear-gradient(180deg, #202020 0%, #000000 100%);
+  transition: box-shadow 0.15s cubic-bezier(0.4,0,0.2,1);
+}
+.lm-fab-wrapper.lm-pressed .lm-dark-pill {
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.4),
+              inset 0 1px 2px rgba(0,0,0,0.3);
+}
+
+/* ── Layer Z+0: shader / shadow ring ── */
+.lm-base-wrap {
+  position: absolute; top: 0; left: 0;
+  width: 162px; height: 46px;
+  transform-style: preserve-3d;
+  transform: translateZ(0);
+  z-index: 10;
+  transition: width 0.4s cubic-bezier(0.34,1.56,0.64,1),
+              height 0.4s cubic-bezier(0.34,1.56,0.64,1),
+              transform 0.15s cubic-bezier(0.4,0,0.2,1);
+}
+.lm-fab-wrapper.active .lm-base-wrap { width: 52px; height: 52px; }
+.lm-fab-wrapper.lm-pressed .lm-base-wrap {
+  transform: translateZ(0) translateY(1px) scale(0.98);
+}
+
+.lm-shadow-ring {
+  width: 162px; height: 46px;
+  border-radius: 100px;
+  background: transparent;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.3),
+    0 36px 14px 0 rgba(0,0,0,0.02),
+    0 20px 12px 0 rgba(0,0,0,0.08),
+    0 9px 9px 0 rgba(0,0,0,0.12),
+    0 2px 5px 0 rgba(0,0,0,0.15);
+  transition:
+    width 0.4s cubic-bezier(0.34,1.56,0.64,1),
+    height 0.4s cubic-bezier(0.34,1.56,0.64,1),
+    border-radius 0.4s cubic-bezier(0.34,1.56,0.64,1),
+    box-shadow 0.15s cubic-bezier(0.4,0,0.2,1);
+}
+.lm-fab-wrapper.active .lm-shadow-ring {
+  width: 52px; height: 52px; border-radius: 50%;
+}
+.lm-fab-wrapper:hover .lm-shadow-ring {
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.4),
+    0 12px 6px 0 rgba(0,0,0,0.05),
+    0 8px 5px 0 rgba(0,0,0,0.1),
+    0 4px 4px 0 rgba(0,0,0,0.15),
+    0 1px 2px 0 rgba(0,0,0,0.2);
+}
+.lm-fab-wrapper.lm-pressed .lm-shadow-ring {
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.5),
+              0 1px 2px 0 rgba(0,0,0,0.3);
+}
+
+/* The WebGL canvas container */
+.lm-shader-canvas {
+  width: 162px; height: 46px;
+  border-radius: 100px;
+  overflow: hidden;
+  position: relative;
+  /* Fallback metallic gradient — animates as CSS when shader is unavailable */
+  background: linear-gradient(135deg, #444 0%, #888 25%, #ddd 45%, #fff 50%, #ddd 55%, #888 75%, #555 100%);
+  background-size: 400% 400%;
+  animation: lm-gradient-shift 4s ease infinite;
+  transition:
+    width 0.4s cubic-bezier(0.34,1.56,0.64,1),
+    height 0.4s cubic-bezier(0.34,1.56,0.64,1),
+    border-radius 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.lm-fab-wrapper.active .lm-shader-canvas {
+  width: 52px; height: 52px; border-radius: 50%;
+}
+/* Once WebGL is loaded, kill the CSS animation */
+.lm-shader-canvas.shader-ready {
+  animation: none;
+  background: transparent;
+}
+
+/* ── Layer Z+25: invisible click target ── */
+.lm-hit-btn {
+  position: absolute; top: 0; left: 0;
+  width: 162px; height: 46px;
+  background: transparent; border: none; cursor: pointer;
+  outline: none; z-index: 40;
+  transform-style: preserve-3d;
+  transform: translateZ(25px);
+  overflow: hidden; border-radius: 100px;
+  transition:
+    width 0.4s cubic-bezier(0.34,1.56,0.64,1),
+    height 0.4s cubic-bezier(0.34,1.56,0.64,1),
+    border-radius 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.lm-fab-wrapper.active .lm-hit-btn { width: 52px; height: 52px; border-radius: 50%; }
+
+/* Ripple element spawned inside hit-btn */
+.lm-ripple {
+  position: absolute;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 70%);
+  pointer-events: none;
+  transform: translate(-50%,-50%) scale(0);
+  animation: lm-ripple-anim 0.6s ease-out forwards;
+}
+
+/* Result-count badge (yellow dot) */
+.lm-fab-badge {
+  position: absolute;
+  top: -3px; right: -3px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #fbbf24;
+  display: none;
+  box-shadow: 0 0 8px #fbbf24;
+  z-index: 50;
+  pointer-events: none;
+  border: 2px solid #050505;
+}
+.lm-fab-badge.show { display: block; }
+
+/* Mobile — sizes still apply */
+@media (max-width: 600px) {
+  .lm-btn-3d,
+  .lm-label-layer,
+  .lm-inner-wrap,
+  .lm-base-wrap { width: 148px; height: 44px; }
+  .lm-fab-wrapper.active .lm-btn-3d,
+  .lm-fab-wrapper.active .lm-label-layer,
+  .lm-fab-wrapper.active .lm-inner-wrap,
+  .lm-fab-wrapper.active .lm-base-wrap { width: 48px; height: 48px; }
+  .lm-shadow-ring { width: 148px; height: 44px; }
+  .lm-fab-wrapper.active .lm-shadow-ring { width: 48px; height: 48px; }
+  .lm-shader-canvas { width: 148px; height: 44px; }
+  .lm-fab-wrapper.active .lm-shader-canvas { width: 48px; height: 48px; }
+  .lm-hit-btn { width: 148px; height: 44px; }
+  .lm-fab-wrapper.active .lm-hit-btn { width: 48px; height: 48px; }
+}
+
+/* ── SEARCH OVERLAY ── */
+.search-overlay{
+  display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;
+}
+.search-overlay.open{display:block;}
+.search-ios-bar{
+  background:linear-gradient(180deg,#181818 0%,#101010 100%);border-top:1px solid rgba(200,200,200,0.2);
+  padding:10px 14px 12px;
+  box-shadow:0 -8px 40px rgba(0,0,0,0.8),inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.search-ios-main{
+  display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;
+}
+.search-ios-done{
+  background:none;border:none;color:#0a84ff;
+  font-size:16px;font-family:'Be Vietnam Pro',sans-serif;font-weight:600;
+  cursor:pointer;padding:9px 0;white-space:nowrap;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;flex-shrink:0;line-height:1;
+}
+.search-ios-right-col{
+  flex:1;min-width:0;
+  display:grid;
+  grid-template-columns:1fr auto;
+  grid-template-rows:auto auto;
+  gap:8px;
+  align-items:center;
+}
+.search-ios-field-wrap{
+  grid-column:1;grid-row:1;
+  display:flex;align-items:center;gap:7px;
+  background:linear-gradient(180deg,#0d0d0d 0%,#070707 100%);border:1px solid rgba(200,200,200,0.2);
+  border-radius:10px;padding:8px 11px;min-width:0;height:38px;
+  box-shadow:inset 0 1px 4px rgba(0,0,0,0.5);
+}
+.search-ios-icon{color:#777;flex-shrink:0;}
+.search-ios-input{
+  flex:1;min-width:0;background:none;border:none;outline:none;
+  color:#fff;font-family:'Be Vietnam Pro',sans-serif;font-size:15px;
+  caret-color:var(--cyan);
+}
+.search-ios-input::placeholder{color:#555;}
+.search-ios-count{font-size:11px;color:#777;white-space:nowrap;font-family:'Share Tech Mono',monospace;flex-shrink:0;}
+.search-ios-nav-group{
+  grid-column:2;grid-row:1;
+  display:flex;align-items:center;gap:6px;
+}
+.search-ios-replace{
+  grid-column:1;grid-row:2;
+  background:linear-gradient(180deg,#0d0d0d 0%,#070707 100%);border:1px solid rgba(200,200,200,0.18);
+  border-radius:10px;padding:0 11px;color:#fff;height:38px;
+  font-family:'Be Vietnam Pro',sans-serif;font-size:15px;
+  outline:none;caret-color:var(--silver);width:100%;box-sizing:border-box;
+  box-shadow:inset 0 1px 4px rgba(0,0,0,0.5);
+}
+.search-ios-replace::placeholder{color:#555;}
+.search-ios-rep-group{
+  grid-column:2;grid-row:2;
+  display:flex;align-items:center;gap:6px;
+}
+.search-ios-nav,.search-ios-act-btn{
+  background:linear-gradient(180deg,#1e1e1e 0%,#0e0e0e 100%);border:1px solid rgba(200,200,200,0.2);
+  color:#ccc;cursor:pointer;border-radius:9px;
+  height:38px;display:flex;align-items:center;justify-content:center;
+  touch-action:manipulation;flex-shrink:0;-webkit-tap-highlight-color:transparent;
+  transition:all 0.15s;font-family:'Be Vietnam Pro',sans-serif;white-space:nowrap;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.search-ios-nav{width:38px;font-size:16px;}
+.search-ios-act-btn{padding:0 12px;font-size:14px;font-weight:600;}
+.search-ios-nav:active,.search-ios-act-btn:active{transform:scale(0.95);background:linear-gradient(180deg,#111 0%,#080808 100%);}
+.search-ios-find-act{
+  background:linear-gradient(180deg,#0e2428 0%,#050f10 100%);border-color:rgba(34,211,238,0.5);color:var(--cyan);
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(34,211,238,0.12),0 0 12px rgba(34,211,238,0.2);
+}
+.search-ios-find-act:active{background:linear-gradient(180deg,#061518 0%,#030a0b 100%);}
+.search-ios-rep-btn{
+  background:linear-gradient(180deg,#0a1428 0%,#050a14 100%);border-color:rgba(78,168,240,0.5);color:#4da3ff;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(78,168,240,0.12),0 0 12px rgba(78,168,240,0.2);
+}
+.search-ios-rep-btn:active{background:linear-gradient(180deg,#060c18 0%,#030610 100%);}
+.search-ios-opts{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:2px;}
+.search-ios-opt{
+  display:flex;align-items:center;gap:5px;
+  font-size:14px;color:#aaa;font-family:'Be Vietnam Pro',sans-serif;cursor:pointer;
+}
+.search-ios-opt input[type=checkbox]{accent-color:var(--cyan);width:14px;height:14px;}
+
+/* ── EDITOR WRAP ── */
+.editor-wrap{position:relative;flex:1;min-height:0;overflow:hidden;}
+.line-nums{
+  position:absolute;top:0;left:0;bottom:0;width:44px;
+  background:rgba(0,0,0,0.4);border-right:1px solid rgba(200,200,200,0.1);
+  padding:10px 6px 10px 0;font-size:14px;color:var(--dim);overflow:hidden;user-select:none;
+  text-align:right;line-height:1.65;pointer-events:none;z-index:3;
+  font-family:'Share Tech Mono',monospace;
+}
+.highlight-layer{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  padding:10px 10px 10px 52px;
+  font-family:'Share Tech Mono',monospace;font-size:14px;line-height:1.65;color:transparent;
+  white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;
+  /* overflow-y:scroll thay vì overflow:hidden để scrollTop hoạt động đúng trên iOS Safari */
+  overflow-x:hidden;overflow-y:scroll;
+  scrollbar-width:none;-ms-overflow-style:none;
+  pointer-events:none;
+  border:1px solid transparent;border-radius:var(--radius-xs);z-index:1;
+  tab-size:2;box-sizing:border-box;
+}
+.highlight-layer::-webkit-scrollbar{display:none;}
+.highlight-layer mark{background:rgba(255,215,0,0.35);color:transparent;border-radius:3px;outline:1px solid rgba(255,215,0,0.6);}
+.highlight-layer mark.current{background:rgba(255,120,0,0.55);color:transparent;border-radius:3px;outline:2px solid rgba(255,160,0,0.9);box-shadow:0 0 8px rgba(255,140,0,0.5);}
+#editor{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,#0a0a0a 0%,#060606 100%);border:1px solid rgba(200,200,200,0.14);color:var(--text);
+  font-family:'Share Tech Mono',monospace;font-size:14px;line-height:1.65;
+  padding:10px 10px 10px 52px;border-radius:var(--radius-xs);
+  resize:none;outline:none;transition:border-color 0.25s;
+  white-space:pre-wrap;overflow-wrap:break-word;overflow:auto;
+  tab-size:2;caret-color:var(--accent2);width:100%;height:100%;
+  box-shadow:inset 0 2px 12px rgba(0,0,0,0.5);
+}
+#editor:focus{border-color:rgba(200,200,200,0.4);box-shadow:inset 0 2px 12px rgba(0,0,0,0.5),0 0 0 2px rgba(200,200,200,0.08);}
+#outputJson{
+  display:none;position:absolute;inset:0;overflow-y:auto;
+  background:linear-gradient(180deg,#0a0a0a 0%,#060606 100%);border:1px solid rgba(200,200,200,0.14);border-radius:var(--radius-xs);
+  padding:10px 10px 10px 52px;
+  font-family:'Share Tech Mono',monospace;font-size:14px;
+  line-height:1.65;white-space:pre-wrap;word-break:break-all;color:var(--text);
+  z-index:2;cursor:text;caret-color:var(--silver);outline:none;
+  transition:border-color 0.25s;width:100%;height:100%;
+  box-shadow:inset 0 2px 12px rgba(0,0,0,0.5);
+}
+#outputJson:focus{border-color:rgba(200,200,200,0.4);}
+#outputJson mark{background:rgba(255,215,0,0.35);color:inherit;border-radius:3px;outline:1px solid rgba(255,215,0,0.6);}
+#outputJson mark.current{background:rgba(255,120,0,0.55);border-radius:3px;outline:2px solid rgba(255,160,0,0.9);box-shadow:0 0 8px rgba(255,140,0,0.5);}
+/* CSS-counter line numbers for JSON viewer — always aligned */
+#outputJson{ counter-reset: json-ln; }
+.json-line{
+  display:block;
+  position:relative;
+  counter-increment:json-ln;
+  min-height:1.65em;
+}
+.json-line::before{
+  content:counter(json-ln);
+  position:absolute;
+  left:-44px;width:38px;
+  text-align:right;
+  color:var(--dim);
+  font-size:11px;
+  line-height:1.65;
+  user-select:none;pointer-events:none;
+  font-family:'Share Tech Mono',monospace;
+}
+.j-key{color:#b0b0b0;}.j-str{color:#d8d8d8;}.j-num{color:#a0a0a0;}.j-bool{color:#888888;}.j-null{color:var(--dim);}.j-punct{color:#c0c0c0;}
+
+.stats-bar{display:flex;gap:14px;font-size:13px;color:var(--silver-dark);padding:8px 0 0;flex-wrap:wrap;flex-shrink:0;font-family:'Be Vietnam Pro',sans-serif;}
+.stats-bar span{color:var(--silver-bright);font-weight:600;}
+.mode-indicator{display:inline-flex;align-items:center;gap:7px;font-size:14px;padding:5px 12px;border-radius:20px;border:1px solid;font-family:'Be Vietnam Pro',sans-serif;font-weight:500;}
+.mode-indicator.dec{border-color:var(--cyan);color:var(--cyan);}
+.mode-indicator.enc{border-color:var(--pink);color:var(--pink);}
+.mode-indicator .dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse-dot 1.5s ease-in-out infinite;}
+@keyframes pulse-dot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:0.6}}
+
+.loading-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#555,#ccc,#fff);width:0%;z-index:9999;transition:width 0.3s;box-shadow:0 0 12px rgba(200,200,200,0.4);}
+#toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:linear-gradient(180deg,#1a1a1a 0%,#0a0a0a 100%);
+  border:1px solid rgba(200,200,200,0.25);
+  color:var(--text);font-size:14px;font-family:'Be Vietnam Pro',sans-serif;font-weight:500;
+  padding:12px 24px;border-radius:var(--radius-sm);z-index:10000;
+  transition:transform 0.3s,opacity 0.3s;opacity:0;pointer-events:none;
+  white-space:nowrap;max-width:90vw;text-align:center;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.08),0 8px 32px rgba(0,0,0,0.7);
+}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+#toast.success{border-color:var(--green);color:var(--green);}
+#toast.error{border-color:var(--error);color:var(--error);}
+#toast.info{border-color:var(--accent2);color:var(--accent2);}
+.json-badge{display:none;background:rgba(61,214,140,0.08);border:1px solid var(--green);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--green);font-weight:700;letter-spacing:.5px;font-family:'Be Vietnam Pro',sans-serif;}
+.json-badge.show{display:inline-block;}
+
+/* ── RESPONSIVE ── */
+@media (max-width:600px){
+  :root{--tab-h:48px;}
+  .container{padding:14px 12px 80px;}
+  header{margin-bottom:18px;}
+  .sk-logo{font-size:26px;}
+  .pixel-badge{font-size:7px;}
+  header h1{font-size:10px;}
+  .tab-editor-wrapper{min-height:380px;}
+  .key-row{gap:6px;}
+  .key-row label{font-size:14px;}
+  .key-input{font-size:14px;padding:8px 10px;}
+  .method-btn{padding:8px 12px;font-size:13px;min-height:40px;}
+  .enc-select{font-size:13px;padding:7px;min-height:40px;}
+  .actions{grid-template-columns:1fr 1fr;gap:7px;}
+  .btn{min-height:38px;padding:8px 6px;font-size:13px;gap:4px;}
+  .btn-main{min-height:44px;font-size:8px;flex-direction:column;gap:3px;}
+  #editor{font-size:13px;padding-left:48px;}
+  #outputJson{font-size:13px;padding-left:48px;}
+  .highlight-layer{font-size:13px;padding-left:48px;}
+  .line-nums{width:40px;font-size:10px;}
+  .search-row{gap:6px;}
+  .search-btn{padding:9px 10px;font-size:13px;min-height:40px;min-width:38px;}
+  .search-input{font-size:13px;padding:9px 10px;min-height:40px;}
+  .search-opts{gap:10px;}
+  .editor-mode-btn{padding:7px 10px;font-size:13px;}
+  .stats-bar{gap:8px;font-size:11px;}
+  .editor-outer{padding:8px 10px 8px;}
+  .editor-top-controls{padding:8px 12px 8px;}
+  .auto-key-row{flex-wrap:wrap;gap:6px;}
+  .xor-key-input{min-width:150px;font-size:13px;}
+}
+@media (max-width:400px){
+  .actions{grid-template-columns:1fr 1fr;}
+  .btn{font-size:11px;padding:8px 4px;gap:3px;}
+}
+@media (min-width:601px) and (max-width:900px){
+  .actions{grid-template-columns:1fr 1fr 1fr;}
+}
+@media (min-width:901px){
+  .actions{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;}
+  .btn{padding:8px 18px;min-height:38px;}
+  .search-body{display:block!important;}
+}
+/* ── QUICK EDIT ── */
+.qe-wrap{position:relative;display:inline-flex;flex-shrink:0;}
+.qe-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  height:34px;padding:0 11px;
+  background:linear-gradient(180deg,#1a1a1a 0%,#0a0a0a 100%);
+  border:1px solid rgba(167,139,250,0.35);
+  border-radius:var(--radius-xs);
+  color:var(--purple);cursor:pointer;font-size:13px;font-weight:600;
+  font-family:'Be Vietnam Pro',sans-serif;
+  transition:all 0.22s;flex-shrink:0;white-space:nowrap;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.07),0 0 12px rgba(167,139,250,0.1),0 2px 8px rgba(0,0,0,0.5);
+}
+.qe-btn:hover,.qe-btn.open{
+  border-color:rgba(167,139,250,0.7);
+  background:linear-gradient(180deg,#221932 0%,#0e0b18 100%);
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(167,139,250,0.12),0 0 20px rgba(167,139,250,0.3),0 2px 8px rgba(0,0,0,0.5);
+  color:#c4b5fd;
+}
+.qe-btn svg{transition:transform 0.2s;}
+.qe-btn.open svg.qe-chevron{transform:rotate(180deg);}
+.qe-dropdown{
+  position:fixed;
+  background:linear-gradient(180deg,#1c1c1c 0%,#101010 100%);
+  border:1px solid rgba(167,139,250,0.3);
+  border-radius:var(--radius-sm);
+  z-index:10001;
+  width:400px;max-width:calc(100vw - 16px);
+  box-shadow:0 20px 60px rgba(0,0,0,0.95),0 0 0 1px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.07);
+  display:none;
+  animation:dd-appear 0.15s ease;
+  overflow:hidden;
+}
+.qe-dropdown.open{display:block;}
+.qe-dd-header{
+  padding:11px 16px 10px;
+  font-family:'Press Start 2P',monospace;font-size:7px;
+  color:var(--purple);letter-spacing:1.5px;
+  border-bottom:1px solid rgba(167,139,250,0.18);
+  background:rgba(167,139,250,0.05);
+  display:flex;align-items:center;gap:8px;
+}
+.qe-dd-header::before{content:'⚡';font-size:10px;}
+.qe-dd-hint{
+  padding:8px 16px 9px;font-size:12px;color:var(--dim);
+  font-family:'Be Vietnam Pro',sans-serif;
+  border-bottom:1px solid rgba(200,200,200,0.1);
+  background:rgba(0,0,0,0.35);
+  display:flex;flex-direction:column;gap:5px;
+  line-height:1.6;
+}
+.qe-dd-hint-row{display:flex;align-items:flex-start;gap:7px;}
+.qe-dd-hint-tag{
+  font-family:'Press Start 2P',monospace;font-size:6px;
+  background:rgba(167,139,250,0.15);color:var(--purple);
+  padding:2px 6px;border-radius:6px;white-space:nowrap;flex-shrink:0;margin-top:2px;
+}
+.qe-dd-hint-tag.green{background:rgba(61,214,140,0.15);color:var(--green);}
+.qe-item{
+  padding:13px 16px;cursor:pointer;transition:background 0.15s;
+  border-bottom:1px solid rgba(200,200,200,0.07);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:58px;
+}
+.qe-item:last-child{border-bottom:none;}
+.qe-item:hover{background:rgba(167,139,250,0.08);}
+.qe-item:hover .qe-item-arrow{opacity:1;transform:translateX(0);}
+.qe-item-left{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0;}
+.qe-item-name{
+  font-family:'Be Vietnam Pro',sans-serif;font-size:15px;font-weight:600;
+  color:var(--silver);
+}
+.qe-item:hover .qe-item-name{color:#c4b5fd;}
+.qe-item-preview{
+  font-family:'Share Tech Mono',monospace;font-size:10.5px;
+  color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:320px;
+}
+.qe-item-preview span{color:rgba(167,139,250,0.75);}
+.qe-item-arrow{
+  color:var(--purple);opacity:0;transform:translateX(-4px);
+  transition:all 0.2s;flex-shrink:0;
+}
+
+/* ── GUIDE BUTTON ── */
+.guide-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  height:34px;padding:0 12px;
+  background:linear-gradient(180deg,#1a1a1a 0%,#0a0a0a 100%);
+  border:1px solid rgba(78,168,240,0.4);
+  border-radius:var(--radius-xs);
+  color:var(--blue);cursor:pointer;font-size:13px;font-weight:600;
+  font-family:'Be Vietnam Pro',sans-serif;
+  transition:all 0.22s;flex-shrink:0;white-space:nowrap;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.07),0 0 12px rgba(78,168,240,0.1),0 2px 8px rgba(0,0,0,0.5);
+}
+.guide-btn:hover{
+  border-color:rgba(78,168,240,0.8);
+  background:linear-gradient(180deg,#111e2a 0%,#060d18 100%);
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),inset 0 1px 0 rgba(78,168,240,0.12),0 0 20px rgba(78,168,240,0.3),0 2px 8px rgba(0,0,0,0.5);
+  color:#93c5fd;
+}
+
+/* ── GUIDE OVERLAY ── */
+.guide-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.88);
+  z-index:20000;
+  display:none;
+  align-items:flex-start;
+  justify-content:center;
+  padding:0;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  overflow:hidden;
+}
+.guide-overlay.open{display:flex;}
+.guide-modal{
+  width:100%;max-width:720px;
+  height:100%;
+  overflow-y:auto;
+  background:linear-gradient(180deg,#0e0e0e 0%,#080808 100%);
+  border-left:1px solid rgba(78,168,240,0.2);
+  border-right:1px solid rgba(78,168,240,0.2);
+  position:relative;
+  scrollbar-width:thin;scrollbar-color:rgba(78,168,240,0.3) transparent;
+}
+.guide-modal::-webkit-scrollbar{width:4px;}
+.guide-modal::-webkit-scrollbar-track{background:transparent;}
+.guide-modal::-webkit-scrollbar-thumb{background:rgba(78,168,240,0.3);border-radius:4px;}
+.guide-modal::before{
+  content:'';position:sticky;top:0;left:0;right:0;height:2px;display:block;
+  background:linear-gradient(90deg,transparent,#1a6fc4,#60a5fa,#1a6fc4,transparent);
+  z-index:1;
+}
+.guide-header{
+  position:sticky;top:2px;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;
+  background:rgba(8,8,8,0.96);
+  border-bottom:1px solid rgba(78,168,240,0.18);
+  backdrop-filter:blur(10px);
+}
+.guide-header-title{
+  font-family:'Be Vietnam Pro',sans-serif;font-size:14px;
+  color:var(--blue);letter-spacing:1.5px;
+  display:flex;align-items:center;gap:8px;
+}
+.guide-header-title::before{content:'📖';font-size:12px;}
+.guide-close-btn{
+  background:linear-gradient(180deg,#1a1a1a,#0a0a0a);
+  border:1px solid rgba(200,200,200,0.2);
+  color:var(--silver-dark);cursor:pointer;
+  width:32px;height:32px;border-radius:var(--radius-xs);
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;font-size:16px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.5);
+}
+.guide-close-btn:hover{border-color:rgba(240,96,96,0.5);color:var(--error);background:linear-gradient(180deg,#1e0a0a,#100505);}
+.guide-body{padding:24px 20px 48px;}
+
+.guide-section{margin-bottom:32px;}
+.guide-section-title{
+  font-family:'Press Start 2P',monospace;font-size:7px;
+  color:var(--gold);letter-spacing:1px;
+  margin-bottom:14px;
+  padding:10px 14px;
+  background:linear-gradient(180deg,#1a1200 0%,#0a0900 100%);
+  border:1px solid rgba(232,184,75,0.25);
+  border-radius:var(--radius-xs);
+  display:flex;align-items:center;gap:8px;
+}
+.guide-section-title::before{content:'▶';color:var(--orange);font-size:6px;}
+
+.guide-warning{
+  padding:14px 16px;margin-bottom:18px;
+  background:linear-gradient(180deg,#160e00 0%,#0a0700 100%);
+  border:1px solid rgba(251,146,60,0.35);
+  border-left:3px solid var(--orange);
+  border-radius:var(--radius-xs);
+  font-size:14px;color:#fde8c8;
+  font-family:'Be Vietnam Pro',sans-serif;
+  line-height:1.75;
+}
+.guide-warning strong{color:var(--orange);font-weight:700;}
+
+.guide-text{
+  font-size:14.5px;color:var(--silver);
+  font-family:'Be Vietnam Pro',sans-serif;
+  line-height:1.8;margin-bottom:14px;
+}
+.guide-text strong{color:var(--silver-bright);font-weight:700;}
+.guide-text code{
+  font-family:'Share Tech Mono',monospace;font-size:12.5px;
+  color:var(--cyan);background:rgba(34,211,238,0.08);
+  border:1px solid rgba(34,211,238,0.2);
+  padding:1px 7px;border-radius:5px;word-break:break-all;
+}
+
+.guide-step{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px 16px;margin-bottom:10px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(200,200,200,0.08);
+  border-radius:var(--radius-xs);
+}
+.guide-step-num{
+  font-family:'Press Start 2P',monospace;font-size:8px;
+  color:var(--blue);background:rgba(78,168,240,0.12);
+  border:1px solid rgba(78,168,240,0.3);
+  border-radius:6px;padding:4px 8px;white-space:nowrap;flex-shrink:0;margin-top:1px;
+}
+.guide-step-text{
+  font-size:14px;color:var(--silver);
+  font-family:'Be Vietnam Pro',sans-serif;line-height:1.75;
+}
+.guide-step-text code{
+  font-family:'Share Tech Mono',monospace;font-size:12px;
+  color:var(--cyan);background:rgba(34,211,238,0.08);
+  border:1px solid rgba(34,211,238,0.2);
+  padding:1px 7px;border-radius:5px;word-break:break-all;
+}
+.guide-step-text strong{color:var(--silver-bright);font-weight:700;}
+
+.guide-note{
+  font-size:13px;color:var(--dim);
+  font-family:'Be Vietnam Pro',sans-serif;
+  padding:10px 14px;margin-top:8px;
+  background:rgba(0,0,0,0.3);
+  border:1px solid rgba(200,200,200,0.08);
+  border-radius:var(--radius-xs);
+  line-height:1.7;
+}
+.guide-note strong{color:var(--cyan);}
+
+.guide-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(78,168,240,0.2),transparent);margin:28px 0;}
+
+.guide-img-group{
+  display:flex;flex-direction:column;gap:10px;
+  margin:14px 0;
+}
+.guide-img-wrap{
+  border-radius:var(--radius-sm);overflow:hidden;
+  border:1px solid rgba(200,200,200,0.12);
+  box-shadow:0 4px 24px rgba(0,0,0,0.6);
+  cursor:zoom-in;
+}
+.guide-img-wrap img{
+  width:100%;display:block;
+  object-fit:contain;
+  transition:transform 0.2s;
+}
+
+.guide-dl-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 20px;margin:6px 0;
+  background:linear-gradient(180deg,#0e2418 0%,#050f09 100%);
+  border:1px solid rgba(61,214,140,0.4);
+  border-radius:var(--radius-sm);
+  color:var(--green);font-size:14px;font-weight:600;
+  font-family:'Be Vietnam Pro',sans-serif;
+  cursor:pointer;transition:all 0.22s;text-decoration:none;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),0 0 16px rgba(61,214,140,0.15),0 4px 16px rgba(0,0,0,0.5);
+}
+.guide-dl-btn:hover{
+  border-color:var(--green);
+  box-shadow:0 0 0 1px rgba(0,0,0,0.4),0 0 28px rgba(61,214,140,0.35),0 4px 16px rgba(0,0,0,0.5);
+  color:#a7f3d0;
+}
+.guide-dl-btn svg{flex-shrink:0;}
+
+@media(max-width:600px){
+  .guide-body{padding:16px 14px 48px;}
+  .guide-header{padding:12px 14px;}
+}
+</style>
+<body>
+<div class="loading-bar" id="loadingBar"></div>
+<div class="container">
+
+<!-- ── HEADER ── -->
+<header>
+  <div style="position:relative;overflow:hidden;padding:20px 0 10px;">
+    <svg style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;opacity:0.6;" viewBox="0 0 1100 160" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ribbon1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#222;stop-opacity:1"/>
+          <stop offset="40%" style="stop-color:#888;stop-opacity:1"/>
+          <stop offset="50%" style="stop-color:#ddd;stop-opacity:1"/>
+          <stop offset="60%" style="stop-color:#888;stop-opacity:1"/>
+          <stop offset="100%" style="stop-color:#333;stop-opacity:1"/>
+        </linearGradient>
+        <linearGradient id="ribbon2" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#111;stop-opacity:1"/>
+          <stop offset="40%" style="stop-color:#666;stop-opacity:1"/>
+          <stop offset="50%" style="stop-color:#bbb;stop-opacity:1"/>
+          <stop offset="60%" style="stop-color:#666;stop-opacity:1"/>
+          <stop offset="100%" style="stop-color:#111;stop-opacity:1"/>
+        </linearGradient>
+      </defs>
+      <path d="M-50,20 Q200,-30 450,80 Q700,180 950,40 Q1100,0 1200,60" fill="none" stroke="url(#ribbon1)" stroke-width="18" stroke-linecap="round"/>
+      <path d="M-50,80 Q200,140 450,50 Q700,-20 950,120 Q1100,160 1200,100" fill="none" stroke="url(#ribbon2)" stroke-width="12" stroke-linecap="round"/>
+    </svg>
+    <div class="sk-logo">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="url(#logoGrad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;filter:drop-shadow(0 0 20px rgba(200,200,200,0.35))">
+        <defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#888"/><stop offset="50%" stop-color="#fff"/><stop offset="100%" stop-color="#888"/></linearGradient></defs>
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </div>
+    <div class="pixel-badge">SKEIOS</div>
+    <h1>MAKE BY VEINS<br><span style="background:linear-gradient(135deg,#666,#aaa,#fff,#aaa,#666);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">SOUL KNIGHT EDITOR IOS</span></h1>
+    <div class="subtitle">MAY BE SAFE</div>
+    <div style="font-size:13px;color:var(--silver-dark);margin-top:8px;font-family:'Be Vietnam Pro',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Dữ liệu xử lý hoàn toàn trên trình duyệt — không gửi lên máy chủ
+    </div>
+  </div>
+</header>
+
+<!-- ── UPLOAD PANEL ── -->
+<div class="panel">
+  <div class="panel-title"><span class="panel-title-inner">UPLOAD FILE</span></div>
+  <div class="drop-zone" id="dropZone">
+    <span class="drop-zone-icon">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="color:var(--silver-dark)"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><polyline points="9 14 12 17 15 14"/></svg>
+    </span>
+    <p>Kéo thả file vào đây hoặc <strong style="color:var(--silver)">click để chọn file</strong></p>
+    <p class="hint">Hỗ trợ các file .data</p>
+    <input type="file" id="fileInput" multiple/>
+  </div>
+  <div class="file-info hidden" id="fileInfo">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <span id="fileName">—</span>
+    <span style="color:var(--dim)">|</span>
+    <span id="fileSize">—</span>
+    <span style="color:var(--dim)">|</span>
+    <span id="fileDetect" style="color:var(--gold)">—</span>
+    <button class="search-btn" id="clearFileBtn" style="margin-left:auto;display:flex;align-items:center;gap:6px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      Xoá
+    </button>
+  </div>
+</div>
+
+<!-- ── DES SETTINGS ── -->
+<div class="panel">
+  <div class="panel-title"><span class="panel-title-inner">CÀI ĐẶT</span><span id="statusIndicator"></span></div>
+  <div class="method-row">
+    <span class="method-label">CHẾ ĐỘ:</span>
+    <button class="method-btn" data-mode="ECB" onclick="selectMode('ECB')">ECB</button>
+    <button class="method-btn active" data-mode="CBC" onclick="selectMode('CBC')">CBC</button>
+    <button class="method-btn" data-mode="CTR" onclick="selectMode('CTR')">CTR</button>
+    <button class="method-btn" data-mode="OFB" onclick="selectMode('OFB')">OFB</button>
+    <button class="method-btn" data-mode="CFB" onclick="selectMode('CFB')">CFB</button>
+  </div>
+  <div class="method-row">
+    <span class="method-label">PADDING:</span>
+    <button class="method-btn active" data-pad="Pkcs7" onclick="selectPad('Pkcs7')">PKCS7</button>
+    <button class="method-btn" data-pad="ZeroPadding" onclick="selectPad('ZeroPadding')">Zero</button>
+    <button class="method-btn" data-pad="NoPadding" onclick="selectPad('NoPadding')">None</button>
+    <button class="method-btn" data-pad="AnsiX923" onclick="selectPad('AnsiX923')">AnsiX923</button>
+    <button class="method-btn" data-pad="Iso10126" onclick="selectPad('Iso10126')">ISO10126</button>
+  </div>
+
+  <div class="auto-key-row" style="display:none" aria-hidden="true">
+    <span class="auto-key-label">AUTO KEY:</span>
+    <div class="key-badge active-key" id="keyBadge0">
+      <span class="key-badge-num">K1</span>
+      <span id="keyBadgeText0">iambo</span>
+    </div>
+    <span class="auto-key-arrow" id="autoKeyArrow">→</span>
+    <div class="key-badge" id="keyBadge1">
+      <span class="key-badge-num">K2</span>
+      <span id="keyBadgeText1">crst1</span>
+    </div>
+    <span class="key-status-text" id="keyStatusText">Giải mã sẽ tự động thử K1 → K2</span>
+  </div>
+
+  <div class="key-row" style="display:none" aria-hidden="true">
+    <label>KEY 1:</label>
+    <input type="text" class="key-input" id="keyInput" placeholder="KEY 1..." maxlength="8" autocomplete="off" spellcheck="false" value="iambo" oninput="onKeyInputChange(0,this.value)"/>
+    <label id="ivLabel">IV:</label>
+    <input type="text" class="key-input" id="ivInput" placeholder="IV / Vectơ khởi tạo (≤8)..." maxlength="8" autocomplete="off" spellcheck="false" value="Ahbool"/>
+  </div>
+  <div class="key-row" style="display:none" aria-hidden="true">
+    <label>KEY 2:</label>
+    <input type="text" class="key-input" id="keyInput2" placeholder="KEY 2..." maxlength="8" autocomplete="off" spellcheck="false" value="crst1" oninput="onKeyInputChange(1,this.value)"/>
+  </div>
+
+  <div class="enc-row">
+    <span class="method-label">ĐẦU VÀO:</span>
+    <select class="enc-select" id="srcType">
+      <option value="utf8">UTF-8</option>
+      <option value="base64">Base64</option>
+      <option value="hex">Hex</option>
+    </select>
+    <span class="method-label" style="margin-left:10px">ĐẦU RA:</span>
+    <select class="enc-select" id="outType" onchange="onOutTypeChange(this)">
+      <option value="Hex">Hex</option>
+      <option value="Base64">Base64</option>
+      <option value="Utf8" selected>UTF-8 / JSON</option>
+      <option value="JSON">JSON Wrapper</option>
+    </select>
+    <span id="jsonBadge" class="json-badge">JSON</span>
+  </div>
+
+  <!-- ── XOR KEY SECTION ── -->
+  <div class="xor-section" style="display:none" aria-hidden="true">
+    <div class="xor-section-title">XOR CIPHER KEY</div>
+    <div class="xor-key-row">
+      <span class="xor-key-label">XOR KEY:</span>
+      <input type="text" class="xor-key-input" id="xorKeyInput"
+        placeholder="Các byte decimal, cách nhau bởi dấu phẩy: 115,108,99,..."
+        value="115,108,99,122,125,103,117,99,127,87,109,108,107,74,95"
+        autocomplete="off" spellcheck="false"/>
+      <div class="xor-key-badge">
+        <span class="xor-tag">XOR</span>
+        <span id="xorKeyBadge">15 bytes</span>
+      </div>
+      <button class="search-btn" onclick="resetXorKey()"
+        style="border-color:rgba(57,255,20,0.4);color:var(--green);white-space:nowrap;display:flex;align-items:center;gap:6px;"
+        title="Khôi phục XOR key gốc từ KeyProvider.java">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Reset
+      </button>
+    </div>
+    <div class="xor-preview-row">
+      Chars: <span id="xorKeyPreview">s l c z } g u c DEL W m l k J _</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB BAR + EDITOR WRAPPER
+══════════════════════════════════════════════ -->
+<div class="tab-editor-wrapper">
+
+  <div class="editor-top-controls">
+    <div class="method-indicator-bar" id="methodIndicatorBar" style="display:none">
+      <span class="method-ind-label">PHƯƠNG THỨC:</span>
+      <span class="method-ind-chip none" id="methodChip">Chưa xác định — nhấn GIẢI MÃ để auto-detect</span>
+    </div>
+    <div class="actions">
+      <button class="btn btn-green" onclick="doDownload()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Tải xuống
+      </button>
+      <button class="btn btn-warning" onclick="doFormat()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Format
+      </button>
+      <button class="btn btn-danger" onclick="doClear()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        Xoá
+      </button>
+    </div>
+  </div>
+
+  <!-- ── TAB BAR ── -->
+  <div class="tab-bar-wrap" id="tabBarWrap">
+    <button class="tab-nav-btn prev-btn" id="tabPrevBtn" onclick="tabGoPrev()" title="Tab trước (Alt+←)" disabled>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="tab-scroll-container" id="tabScrollContainer">
+      <div class="tab-list" id="tabList"></div>
+    </div>
+    <button class="tab-nav-btn next-btn" id="tabNextBtn" onclick="tabGoNext()" title="Tab tiếp (Alt+→)" disabled>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button class="tab-add-btn" onclick="addTab()" title="Thêm tab mới">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+  </div>
+
+  <div class="editor-outer">
+    <div class="editor-toolbar">
+      <div class="editor-toolbar-left">
+        <div class="panel-header-row">
+          <span style="color:var(--gold);font-size:10px;font-family:'Be Vietnam Pro',sans-serif;font-weight:600;" id="activeTabNameDisplay">SKIOS.data</span>
+        </div>
+<span class="readonly-badge" id="readonlyBadge" style="display:none!important"></span>
+        <span class="edited-badge" id="editedBadge">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+          ĐÃ CHỈNH SỬA
+        </span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <!-- Quick Edit dropdown -->
+        <div class="qe-wrap" id="qeWrap">
+          <button class="qe-btn" id="qeBtn" onclick="toggleQE(event)" title="Quick Edit — Tự động điền Find & Replace">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/><line x1="9" y1="14" x2="15" y2="14"/><line x1="9" y1="18" x2="12" y2="18"/></svg>
+            Quick Edit
+            <svg class="qe-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+        <div style="width:1px;height:24px;background:rgba(200,200,200,0.12);margin:0 2px;"></div>
+        <!-- Copy icon -->
+        <button class="editor-icon-btn" onclick="doCopy()" title="Sao chép">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+        <!-- Paste icon -->
+        <button class="editor-icon-btn" onclick="doPaste()" title="Dán">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+        </button>
+        <div style="width:1px;height:24px;background:rgba(200,200,200,0.12);margin:0 2px;"></div>
+        <button class="guide-btn" id="guideBtn" onclick="openGuide()" title="Hướng Dẫn Sử Dụng">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Hướng Dẫn
+        </button>
+      </div>
+    </div>
+
+    <div class="editor-wrap">
+      <div class="line-nums" id="lineNums">1</div>
+      <div class="highlight-layer" id="highlightLayer" aria-hidden="true"></div>
+      <textarea id="editor" spellcheck="false" placeholder="Nội dung file / văn bản hiển thị ở đây...&#10;&#10;Paste hoặc nhập trực tiếp rồi mã hoá."></textarea>
+      <div id="outputJson" contenteditable="true" spellcheck="false"></div>
+    </div>
+
+    <div class="stats-bar">
+      Dòng: <span id="statLines">0</span>&nbsp;
+      Ký tự: <span id="statChars">0</span>&nbsp;
+      Bytes: <span id="statBytes">0</span>&nbsp;
+      Chọn: <span id="statSel">0</span>&nbsp;
+      Thời gian: <span id="statTime">—</span>&nbsp;
+      KQ: <span id="statMatches">—</span>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════
+     FAB ROW — Tab List FAB + Liquid Metal Search FAB
+     Cố định góc dưới phải, cùng hàng
+══════════════════════════════════════════════ -->
+<div id="fabRow">
+
+<!-- ── TAB LIST FAB ── -->
+<div class="tab-fab-wrapper" id="tabFab">
+  <div style="perspective:1000px;perspective-origin:50% 50%;">
+    <div class="tab-fab-3d">
+      <!-- Z+20: icon + label -->
+      <div class="tab-fab-label">
+        <svg class="tab-fab-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span class="tab-fab-text">Danh sách</span>
+        <span class="tab-fab-count" id="tabFabCount">1</span>
+      </div>
+      <!-- Z+10: inner dark pill -->
+      <div class="tab-fab-inner-wrap"><div class="tab-fab-dark-pill"></div></div>
+      <!-- Z+0: metallic ring -->
+      <div class="tab-fab-base"><div class="tab-fab-ring"></div></div>
+      <!-- Z+25: hit area -->
+      <button class="tab-fab-hit" id="tabFabHitBtn" onclick="toggleTabDropdown(event)" aria-label="Danh sách tab"></button>
+    </div>
+  </div>
+  <!-- Dropdown menu opens upward -->
+  <div class="tab-fab-dropdown" id="tabDropdownMenu"></div>
+</div>
+
+<!-- ── LIQUID METAL SEARCH FAB ── -->
+<div class="lm-fab-wrapper" id="searchFab" title="Tìm kiếm (Ctrl+F)">
+  <div style="perspective:1000px;perspective-origin:50% 50%;">
+    <div class="lm-btn-3d">
+
+      <!-- Z+20: icon + label -->
+      <div class="lm-label-layer">
+        <!-- Search icon (visible when closed) -->
+        <svg class="lm-icon-search" width="16" height="16" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <!-- Close icon (visible when open) -->
+        <svg class="lm-icon-close" width="16" height="16" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+        <span class="lm-fab-text">Chỉnh sửa</span>
+      </div>
+
+      <!-- Z+10: inner dark pill -->
+      <div class="lm-inner-wrap">
+        <div class="lm-dark-pill"></div>
+      </div>
+
+      <!-- Z+0: WebGL shader surface -->
+      <div class="lm-base-wrap">
+        <div class="lm-shadow-ring">
+          <div class="lm-shader-canvas" id="lmShaderCanvas"></div>
+        </div>
+      </div>
+
+      <!-- Z+25: invisible hit area (handles click + ripple) -->
+      <button class="lm-hit-btn" id="lmHitBtn"
+        onclick="toggleSearch()"
+        aria-label="Tìm kiếm (Ctrl+F)">
+      </button>
+
+    </div>
+  </div>
+  <!-- Result-count dot -->
+  <span class="lm-fab-badge" id="searchFabBadge"></span>
+</div><!-- /#searchFab -->
+
+</div><!-- /#fabRow -->
+
+<!-- ── FLOATING ACTION PAIR: DECRYPT / ENCRYPT ── -->
+<div class="action-fab-group" id="actionFabGroup">
+  <button class="action-fab-btn decrypt-fab" id="btnDecrypt" onclick="doAutoDecrypt()" title="Giải mã (Decrypt)">
+    <span class="action-fab-inner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
+    </span>
+    <span class="action-fab-glow decrypt-glow"></span>
+  </button>
+  <button class="action-fab-btn encrypt-fab" id="btnEncrypt" onclick="doAutoEncrypt()" title="Mã hoá (Encrypt)">
+    <span class="action-fab-inner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </span>
+    <span class="action-fab-glow encrypt-glow"></span>
+  </button>
+</div>
+
+<!-- ── iOS-STYLE SEARCH OVERLAY ── -->
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-ios-bar">
+    <div class="search-ios-main">
+      <button class="search-ios-done" onclick="toggleSearch()">Xong</button>
+      <div class="search-ios-right-col">
+        <div class="search-ios-field-wrap">
+          <svg class="search-ios-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="search-ios-input" id="searchInput" placeholder="Tìm kiếm..." oninput="onSearchInput()" autocomplete="off" spellcheck="false" enterkeyhint="search"/>
+          <span class="search-ios-count" id="matchCount"></span>
+        </div>
+        <div class="search-ios-nav-group">
+          <button class="search-ios-act-btn search-ios-find-act" onclick="doSearch(true)">Tìm</button>
+          <button class="search-ios-nav" onclick="doPrev()" title="Trước">∧</button>
+          <button class="search-ios-nav" onclick="doNext()" title="Tiếp">∨</button>
+        </div>
+        <input type="text" class="search-ios-replace" id="replaceInput" placeholder="Thay thế..." autocomplete="off" spellcheck="false" enterkeyhint="done"/>
+        <div class="search-ios-rep-group">
+          <button class="search-ios-act-btn search-ios-rep-btn" onclick="doReplaceOne()">Thay 1</button>
+          <button class="search-ios-act-btn search-ios-rep-btn" onclick="doReplaceAll()">Tất cả</button>
+        </div>
+      </div>
+    </div>
+    <div class="search-ios-opts">
+      <label class="search-ios-opt"><input type="checkbox" id="useRegex" onchange="liveSearch()"/> Regex</label>
+      <label class="search-ios-opt"><input type="checkbox" id="caseInsensitive" checked onchange="liveSearch()"/> Aa</label>
+      <label class="search-ios-opt"><input type="checkbox" id="wordWrap" checked onchange="toggleWordWrap(this)"/> Cắt dòng</label>
+      <label class="search-ios-opt" style="border-left:1px solid rgba(200,200,200,0.12);padding-left:12px;">
+        <input type="checkbox" id="highlightToggle" checked onchange="onHighlightToggle()"/>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gold);flex-shrink:0;"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Highlight
+      </label>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  BUTTON RIPPLE EFFECT (matches liquid metal FAB)
+// ═══════════════════════════════════════════════
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('.btn');
+  if (!btn) return;
+  const rect = btn.getBoundingClientRect();
+  const ripple = document.createElement('span');
+  ripple.className = 'btn-ripple';
+  ripple.style.left = (e.clientX - rect.left) + 'px';
+  ripple.style.top  = (e.clientY - rect.top)  + 'px';
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+});
+
+// ═══════════════════════════════════════════════
+//  PASTE FUNCTION
+// ═══════════════════════════════════════════════
+let _clipboardGranted = false; // cache: skip permission check after first success
+
+async function doPaste() {
+  const ed = document.getElementById('editor');
+  if (!ed) return;
+
+  // If already granted, go straight to readText
+  if (_clipboardGranted && navigator.clipboard && navigator.clipboard.readText) {
+    try {
+      const text = await navigator.clipboard.readText();
+      _insertTextAtCursor(ed, text);
+      showToast('Đã dán', 'success');
+      return;
+    } catch(e) {
+      _clipboardGranted = false; // permission revoked, fall through
+    }
+  }
+
+  // First time: check Permissions API (Chrome/Edge)
+  if (navigator.permissions) {
+    try {
+      const perm = await navigator.permissions.query({ name: 'clipboard-read' });
+      if (perm.state === 'denied') {
+        ed.focus();
+        showToast('Clipboard bị chặn — nhấn Ctrl+V để dán', 'info');
+        return;
+      }
+    } catch(e) { /* Firefox không hỗ trợ clipboard-read permission */ }
+  }
+
+  // Try Clipboard API
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    try {
+      const text = await navigator.clipboard.readText();
+      _clipboardGranted = true; // lưu quyền, không hỏi lại
+      _insertTextAtCursor(ed, text);
+      showToast('Đã dán', 'success');
+      return;
+    } catch(e) {
+      // Bị từ chối — fallback
+    }
+  }
+
+  // Fallback: focus editor and hint Ctrl+V
+  ed.focus();
+  showToast('Nhấn Ctrl+V để dán vào editor', 'info');
+}
+
+function _insertTextAtCursor(el, text) {
+  const s = el.selectionStart, e = el.selectionEnd;
+  el.value = el.value.substring(0, s) + text + el.value.substring(e);
+  el.selectionStart = el.selectionEnd = s + text.length;
+  if (typeof updateLineNums === 'function') updateLineNums();
+  if (typeof updateStats === 'function') updateStats();
+  if (activeTabId) {
+    const tab = tabs.find(t => t.id === activeTabId);
+    if (tab) { tab.content = el.value; tab.fromEncrypt = false; }
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  AUTO KEY CONFIG
+// ═══════════════════════════════════════════════
+const AUTO_KEYS = ['iambo', 'crst1'];
+
+// ═══════════════════════════════════════════════
+//  SEARCH TOGGLE
+// ═══════════════════════════════════════════════
+let searchOpen = false;
+let _kbHeight = 0;
+
+function toggleSearch() {
+  searchOpen = !searchOpen;
+  const overlay = document.getElementById('searchOverlay');
+  const fab = document.getElementById('searchFab');
+  overlay.classList.toggle('open', searchOpen);
+  fab.classList.toggle('active', searchOpen);
+  document.body.classList.toggle('search-open', searchOpen);
+  if(searchOpen){
+    _applyOverlayPos(_kbHeight);
+    setTimeout(()=>{ const si=document.getElementById('searchInput'); if(si) si.focus(); },120);
+  } else {
+    overlay.querySelectorAll('input,textarea').forEach(el => el.blur());
+    if(document.activeElement && document.activeElement !== document.body)
+      document.activeElement.blur();
+    overlay.style.bottom = '';
+    overlay.style.transform = '';
+    // Clear highlights when closing search
+    clearHighlightLayer();
+    if(isJsonViewMode && lastPrettyResult)
+      document.getElementById('outputJson').innerHTML = syntaxHighlight(lastPrettyResult||lastRawResult);
+    matches=[]; matchIndex=0;
+    document.getElementById('matchCount').textContent='';
+    document.getElementById('statMatches').textContent='—';
+    const badge=document.getElementById('searchFabBadge');
+    if(badge) badge.classList.remove('show');
+  }
+  // Shader speed: fast on open, slow on close
+  if(window._lmShaderMount && window._lmShaderMount.setSpeed)
+    window._lmShaderMount.setSpeed(searchOpen ? 1.8 : 0.6);
+}
+
+function _getKbHeight(){
+  if(!window.visualViewport) return 0;
+  const vv = window.visualViewport;
+  return Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+}
+function _applyOverlayPos(kbH){
+  if(!searchOpen) return;
+  document.getElementById('searchOverlay').style.bottom = kbH + 'px';
+}
+function _onViewportChange(){
+  const kbH = _getKbHeight();
+  _kbHeight = kbH;
+  _applyOverlayPos(kbH);
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', _onViewportChange);
+  window.visualViewport.addEventListener('scroll', _onViewportChange);
+}
+
+// iOS touch fix for search overlay
+(function(){
+  const overlay = document.getElementById('searchOverlay');
+  if(!overlay) return;
+  let _moved=false, _sx=0, _sy=0;
+  overlay.addEventListener('touchstart', function(e){
+    const tag=e.target.tagName;
+    _sx=e.touches[0].clientX; _sy=e.touches[0].clientY; _moved=false;
+    if(tag!=='INPUT' && tag!=='TEXTAREA') e.preventDefault();
+  },{passive:false});
+  overlay.addEventListener('touchmove', function(e){
+    if(Math.abs(e.touches[0].clientX-_sx)>6||Math.abs(e.touches[0].clientY-_sy)>6) _moved=true;
+  },{passive:true});
+  overlay.addEventListener('touchend', function(e){
+    const tag=e.target.tagName;
+    if(tag!=='INPUT' && tag!=='TEXTAREA'){
+      e.preventDefault();
+      if(_moved) return;
+      const btn=e.target.closest('button');
+      if(btn&&!btn.disabled){btn.click();return;}
+      const label=e.target.closest('label');
+      if(label){const cb=label.querySelector('input[type=checkbox]');if(cb)cb.click();}
+    }
+  },{passive:false});
+  overlay.addEventListener('focusin', function(e){
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')
+      setTimeout(()=>_applyOverlayPos(_getKbHeight()),120);
+  });
+  overlay.addEventListener('focusout', function(e){
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')
+      setTimeout(()=>{ if(!overlay.querySelector('input:focus,textarea:focus')) _applyOverlayPos(0); },160);
+  });
+})();
+
+// ═══════════════════════════════════════════════
+//  GLOBAL STATE
+// ═══════════════════════════════════════════════
+let currentMode = 'CBC';
+let currentPad  = 'Pkcs7';
+let historyLog  = [];
+let matches     = [];
+let matchIndex  = 0;
+let isJsonViewMode = false;
+let lastRawResult  = '';
+let lastPrettyResult = '';
+let editorMode     = 'edit';
+let tabCounter     = 0;
+let activeTabId    = null;
+let dropdownOpen   = false;
+let navHistory  = [];
+let navIndex    = -1;
+let tabs = [];
+let dragSrcId = null;
+let lastUsedKeyIndex = 0;
+let lastUsedMethod = null;
+
+// ═══════════════════════════════════════════════
+//  METHOD CHIP UI
+// ═══════════════════════════════════════════════
+function updateMethodChip(state) {
+  const chip = document.getElementById('methodChip');
+  if (!chip) return;
+  const m = state !== undefined ? state : lastUsedMethod;
+  chip.className = 'method-ind-chip';
+  if (!m) {
+    chip.className += ' none';
+    chip.textContent = '⚙ Chưa xác định — nhấn GIẢI MÃ để auto-detect';
+  } else if (m === 'trying-des') {
+    chip.className += ' trying';
+    chip.textContent = '⏳ Đang thử DES...';
+  } else if (m === 'trying-xor') {
+    chip.className += ' trying';
+    chip.textContent = '⏳ Đang thử XOR...';
+  } else if (m.startsWith('des')) {
+    const ki = parseInt(m.split('-')[1]);
+    const kname = AUTO_KEYS[ki] || '?';
+    chip.className += ' des';
+    chip.textContent = '🔵 DES · KEY ' + (ki+1) + ': "' + kname + '" · ' + currentMode + ' / ' + currentPad;
+  } else if (m === 'xor') {
+    const kb = getXorKeyBytesSilent();
+    chip.className += ' xor';
+    chip.textContent = '🟢 XOR · ' + (kb ? kb.length : '?') + ' byte key';
+  }
+}
+function getXorKeyBytesSilent() {
+  try {
+    const raw = document.getElementById('xorKeyInput').value.trim();
+    return raw.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n) && n >= 0 && n <= 255);
+  } catch(e) { return null; }
+}
+
+// ═══════════════════════════════════════════════
+//  BATCH DECRYPT — giải mã TẤT CẢ tab
+// ═══════════════════════════════════════════════
+function doAutoDecrypt() {
+  if (!tabs.length) { showToast('⚠ Không có tab nào để giải mã', 'error'); return; }
+  const srcTyp = document.getElementById('srcType').value;
+  const outTyp = document.getElementById('outType').value;
+  const ivText = document.getElementById('ivInput').value;
+  const total  = tabs.length;
+
+  loading(true);
+  updateMethodChip('trying-des');
+  for (let i = 0; i < AUTO_KEYS.length; i++) setKeyBadgeState(i, 'idle');
+  document.getElementById('keyStatusText').textContent = 'Đang giải mã ' + total + ' tab...';
+
+  const t0 = performance.now();
+  setTimeout(() => {
+    saveCurrentTabState();
+
+    let successCount = 0, failCount = 0, skipCount = 0;
+    const methodCounts = {}; // method → count
+
+    tabs.forEach(tab => {
+      // Bỏ qua file đã xác định là plain text (không mã hóa)
+      if (tab.lastUsedMethod === 'plain') { skipCount++; return; }
+
+      // Lấy nội dung thô của tab (chưa giải mã)
+      const srcText = tab.content || '';
+      if (!srcText.trim()) { failCount++; return; }
+
+      // ── Thử từng DES key ──
+      let found = false;
+      for (let ki = 0; ki < AUTO_KEYS.length; ki++) {
+        const kname = AUTO_KEYS[ki];
+        if (!kname || !kname.trim()) continue;
+        try {
+          const r = attemptDecrypt(kname, ivText, srcText, srcTyp, outTyp);
+          if (r && r.result) {
+            let pretty = r.result;
+            if (r.useJson) { try { pretty = JSON.stringify(JSON.parse(r.result), null, 2); } catch(e) {} }
+            tab.content        = r.result;
+            tab.isJsonView     = r.useJson;
+            tab.lastRaw        = r.result;
+            tab.lastPretty     = r.useJson ? pretty : '';
+            tab.lastUsedMethod = 'des-' + ki;
+            tab.lastUsedKeyIndex = ki;
+            tab.fromEncrypt    = false;
+            successCount++;
+            found = true;
+            const mk = 'des-' + ki;
+            methodCounts[mk] = (methodCounts[mk] || 0) + 1;
+            break;
+          }
+        } catch(e) {}
+      }
+
+      // ── Fallback: thử XOR ──
+      if (!found) {
+        const keyBytes = getXorKeyBytesSilent();
+        if (keyBytes && keyBytes.length) {
+          try {
+            let inputBytes;
+            if (srcTyp === 'base64') {
+              inputBytes = wordArrayToUint8(CryptoJS.enc.Base64.parse(srcText.trim()));
+            } else if (srcTyp === 'hex') {
+              const hexClean = srcText.replace(/[\s\n]/g, '');
+              inputBytes = new Uint8Array(hexClean.length / 2);
+              for (let i = 0; i < inputBytes.length; i++) inputBytes[i] = parseInt(hexClean.substr(i*2,2), 16);
+            } else {
+              if (tab.rawBytes) inputBytes = tab.rawBytes;
+              else {
+                inputBytes = new Uint8Array(srcText.length);
+                for (let i = 0; i < srcText.length; i++) inputBytes[i] = srcText.charCodeAt(i) & 0xFF;
+              }
+            }
+            const outBytes = xorBytes(inputBytes, keyBytes);
+            let result = '', useJson = false;
+            if (outTyp === 'Hex') {
+              result = Array.from(outBytes).map(b => b.toString(16).padStart(2,'0').toUpperCase()).join('');
+            } else if (outTyp === 'Base64') {
+              result = CryptoJS.enc.Base64.stringify(uint8ToWordArray(outBytes));
+            } else {
+              result = new TextDecoder('utf-8',{fatal:false}).decode(outBytes);
+              result = result.replace(/^\uFEFF/,'').replace(/\u0000/g,'').trim();
+              if (result) { try { result = JSON.stringify(JSON.parse(result),null,2); useJson=true; } catch(e) {} }
+            }
+            if (result) {
+              let pretty = result;
+              if (useJson) { try { pretty = JSON.stringify(JSON.parse(result),null,2); } catch(e) {} }
+              tab.content          = result;
+              tab.isJsonView       = useJson;
+              tab.lastRaw          = result;
+              tab.lastPretty       = useJson ? pretty : '';
+              tab.lastUsedMethod   = 'xor';
+              tab.lastUsedKeyIndex = -1;
+              tab.fromEncrypt      = false;
+              successCount++;
+              found = true;
+              methodCounts['xor'] = (methodCounts['xor'] || 0) + 1;
+            }
+          } catch(e) {}
+        }
+      }
+
+      if (!found) {
+        // Đánh dấu là plain text — không mã hóa, bỏ qua ở các lần sau
+        tab.lastUsedMethod = 'plain';
+        failCount++;
+      }
+    });
+
+    // ── Cập nhật hiển thị tab đang active ──
+    if (activeTabId) {
+      const activeTab = tabs.find(t => t.id === activeTabId);
+      if (activeTab) {
+        isJsonViewMode   = activeTab.isJsonView;
+        lastRawResult    = activeTab.lastRaw;
+        lastPrettyResult = activeTab.lastPretty;
+        lastUsedMethod   = activeTab.lastUsedMethod;
+        lastUsedKeyIndex = activeTab.lastUsedKeyIndex >= 0 ? activeTab.lastUsedKeyIndex : 0;
+        matches = []; matchIndex = 0;
+        document.getElementById('matchCount').textContent = '';
+        document.getElementById('statMatches').textContent = '—';
+        if (isJsonViewMode) showOutput(activeTab.lastRaw, true);
+        else showOutput(activeTab.content, false);
+      }
+    }
+
+    const elapsed = (performance.now() - t0).toFixed(1);
+    document.getElementById('statTime').textContent = elapsed + ' ms';
+    document.getElementById('statusIndicator').innerHTML = '';
+    updateMethodChip();
+    loading(false);
+
+    // ── Tóm tắt kết quả ──
+    const methodSummary = Object.entries(methodCounts)
+      .map(([m,c]) => {
+        if (m.startsWith('des-')) { const ki=parseInt(m.split('-')[1]); return `K${ki+1}(${c})`; }
+        return `XOR(${c})`;
+      }).join(', ');
+    const parts = [successCount + ' ✅'];
+    if (failCount)  parts.push(failCount  + ' ❌ (plain)');
+    if (skipCount)  parts.push(skipCount  + ' ⏭ (đã bỏ qua)');
+    const statusMsg = '✅ ' + successCount + '/' + total + ' tab — ' + (methodSummary||'không có key phù hợp') + (skipCount ? ' · ' + skipCount + ' bỏ qua' : '');
+    document.getElementById('keyStatusText').textContent = statusMsg;
+
+    const toastMsg = successCount === total
+      ? '🔓 Đã giải mã tất cả ' + total + ' tab'
+      : '🔓 Giải mã: ' + successCount + ' ✅  ' + failCount + ' ❌ (plain)' + (skipCount ? '  ' + skipCount + ' ⏭' : '');
+    showToast(toastMsg, successCount > 0 ? 'success' : 'error', 4000);
+    addHistory('GIẢI MÃ ' + total + ' TAB', statusMsg);
+  }, 60);
+}
+
+// ═══════════════════════════════════════════════
+//  BATCH ENCRYPT — mã hoá TẤT CẢ tab
+// ═══════════════════════════════════════════════
+function doAutoEncrypt() {
+  const hasAnyMethod = tabs.some(t => t.lastUsedMethod);
+  if (!hasAnyMethod) { showToast('⚠ Hãy GIẢI MÃ tất cả tab trước để xác định key', 'error', 4000); return; }
+
+  const ivText = document.getElementById('ivInput').value;
+  const srcTyp = document.getElementById('srcType').value;
+  const outTyp = document.getElementById('outType').value;
+  const total  = tabs.length;
+
+  loading(true);
+  document.getElementById('keyStatusText').textContent = 'Đang mã hoá ' + total + ' tab...';
+
+  const t0 = performance.now();
+  setTimeout(() => {
+    saveCurrentTabState();
+
+    let successCount = 0, failCount = 0, skipCount = 0;
+
+    const modeMap = {ECB:CryptoJS.mode.ECB,CBC:CryptoJS.mode.CBC,CTR:CryptoJS.mode.CTR,OFB:CryptoJS.mode.OFB,CFB:CryptoJS.mode.CFB};
+    const padMap  = {Pkcs7:CryptoJS.pad.Pkcs7,ZeroPadding:CryptoJS.pad.ZeroPadding,NoPadding:CryptoJS.pad.NoPadding,AnsiX923:CryptoJS.pad.AnsiX923,Iso10126:CryptoJS.pad.Iso10126};
+
+    tabs.forEach(tab => {
+      const method = tab.lastUsedMethod;
+      // Bỏ qua file plain text (không mã hóa) hoặc chưa xác định phương thức
+      if (!method || method === 'plain') { skipCount++; return; }
+
+      // Lấy nội dung đã giải mã (đang hiển thị trong tab)
+      const srcText = tab.content || tab.lastRaw || '';
+      if (!srcText.trim()) { failCount++; return; }
+
+      if (method.startsWith('des')) {
+        // ── DES Encrypt ──
+        const keyIdx  = parseInt(method.split('-')[1]);
+        const keyText = AUTO_KEYS[keyIdx];
+        if (!keyText) { failCount++; return; }
+        try {
+          const keyWA = buildWordArray(keyText, 8);
+          const ivWA  = buildWordArray(ivText || '', 8);
+          const opts  = { mode: modeMap[currentMode]||CryptoJS.mode.CBC, padding: padMap[currentPad]||CryptoJS.pad.Pkcs7 };
+          if (currentMode !== 'ECB') opts.iv = ivWA;
+          let srcWA;
+          if (srcTyp === 'utf8')     srcWA = CryptoJS.enc.Utf8.parse(srcText);
+          else if (srcTyp === 'base64') srcWA = CryptoJS.enc.Base64.parse(srcText.trim());
+          else                          srcWA = CryptoJS.enc.Hex.parse(srcText.replace(/\s/g,''));
+          const enc = CryptoJS.DES.encrypt(srcWA, keyWA, opts);
+          const result = (outTyp === 'Hex')
+            ? enc.ciphertext.toString(CryptoJS.enc.Hex).toUpperCase()
+            : enc.toString();
+          tab.content     = result;
+          tab.isJsonView  = false;
+          tab.lastRaw     = result;
+          tab.lastPretty  = '';
+          tab.fromEncrypt = true;
+          tab.rawBytes    = null;
+          successCount++;
+        } catch(e) { failCount++; }
+
+      } else if (method === 'xor') {
+        // ── XOR Encrypt ──
+        const keyBytes = getXorKeyBytesSilent();
+        if (!keyBytes || !keyBytes.length) { failCount++; return; }
+        try {
+          const inputBytes = new TextEncoder().encode(srcText);
+          const outBytes   = xorBytes(inputBytes, keyBytes);
+          let result = '';
+          if (outTyp === 'Hex')    result = Array.from(outBytes).map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join('');
+          else if (outTyp==='Base64') result = CryptoJS.enc.Base64.stringify(uint8ToWordArray(outBytes));
+          else                        result = new TextDecoder('latin1').decode(outBytes);
+          tab.content     = result;
+          tab.isJsonView  = false;
+          tab.lastRaw     = result;
+          tab.lastPretty  = '';
+          tab.fromEncrypt = true;
+          tab.rawBytes    = outBytes;
+          successCount++;
+        } catch(e) { failCount++; }
+
+      } else { failCount++; }
+    });
+
+    // ── Cập nhật hiển thị tab đang active ──
+    if (activeTabId) {
+      const activeTab = tabs.find(t => t.id === activeTabId);
+      if (activeTab) {
+        isJsonViewMode   = false;
+        lastRawResult    = activeTab.content;
+        lastPrettyResult = '';
+        matches = []; matchIndex = 0;
+        document.getElementById('matchCount').textContent = '';
+        document.getElementById('statMatches').textContent = '—';
+        showOutput(activeTab.content, false);
+      }
+    }
+
+    const elapsed = (performance.now() - t0).toFixed(1);
+    document.getElementById('statTime').textContent = elapsed + ' ms';
+    document.getElementById('statusIndicator').innerHTML = '';
+    loading(false);
+    resetKeyBadges();
+
+    const parts = [successCount + ' ✅'];
+    if (failCount)  parts.push(failCount  + ' ❌');
+    if (skipCount)  parts.push(skipCount  + ' ⏭');
+    const statusMsg = '🔒 Mã hoá ' + total + ' tab — ' + parts.join('  ');
+    document.getElementById('keyStatusText').textContent = statusMsg;
+
+    const toastMsg = successCount === total
+      ? '🔒 Đã mã hoá tất cả ' + total + ' tab'
+      : '🔒 Mã hoá: ' + successCount + ' ✅  ' + (failCount+skipCount) + ' bỏ qua/lỗi';
+    showToast(toastMsg, successCount > 0 ? 'success' : 'error', 4000);
+    addHistory('MÃ HOÁ ' + total + ' TAB', statusMsg);
+  }, 60);
+}
+
+// ═══════════════════════════════════════════════
+//  XOR
+// ═══════════════════════════════════════════════
+const XOR_KEY_DEFAULT = [115,108,99,122,125,103,117,99,127,87,109,108,107,74,95];
+function getXorKeyBytes() {
+  const raw = document.getElementById('xorKeyInput').value.trim();
+  if (!raw) { showToast('⚠ XOR Key trống', 'error'); return null; }
+  try {
+    const bytes = raw.split(',').map(s => {
+      const n = parseInt(s.trim(), 10);
+      if (isNaN(n) || n < 0 || n > 255) throw new Error('Byte không hợp lệ: "' + s.trim() + '"');
+      return n;
+    });
+    if (!bytes.length) throw new Error('Không có byte nào');
+    return bytes;
+  } catch(e) { showToast('⚠ XOR Key lỗi: ' + e.message, 'error'); return null; }
+}
+function resetXorKey() {
+  document.getElementById('xorKeyInput').value = XOR_KEY_DEFAULT.join(',');
+  updateXorKeyPreview();
+  showToast('↺ Đã khôi phục XOR key gốc', 'info');
+}
+function updateXorKeyPreview() {
+  const raw = document.getElementById('xorKeyInput').value.trim();
+  const badge = document.getElementById('xorKeyBadge');
+  const preview = document.getElementById('xorKeyPreview');
+  try {
+    const bytes = raw.split(',').map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n) && n >= 0 && n <= 255);
+    badge.textContent = bytes.length + ' bytes';
+    preview.textContent = bytes.map(b => {
+      if (b === 0)   return 'NUL';
+      if (b === 127) return 'DEL';
+      if (b >= 32 && b < 127) return String.fromCharCode(b);
+      return '\\x' + b.toString(16).padStart(2,'0').toUpperCase();
+    }).join(' ');
+  } catch(e) { badge.textContent = '⚠ Lỗi'; preview.textContent = ''; }
+}
+function xorBytes(inputArr, keyBytes) {
+  const out = new Uint8Array(inputArr.length);
+  for (let i = 0; i < inputArr.length; i++) out[i] = inputArr[i] ^ keyBytes[i % keyBytes.length];
+  return out;
+}
+function uint8ToWordArray(u8arr) {
+  const words = [];
+  for (let i = 0; i < u8arr.length; i += 4)
+    words.push(((u8arr[i]||0)<<24)|((u8arr[i+1]||0)<<16)|((u8arr[i+2]||0)<<8)|(u8arr[i+3]||0));
+  return CryptoJS.lib.WordArray.create(words, u8arr.length);
+}
+function wordArrayToUint8(wa) {
+  const bytes = new Uint8Array(wa.sigBytes);
+  for (let i = 0; i < wa.sigBytes; i++)
+    bytes[i] = (wa.words[i >>> 2] >>> (24 - (i % 4) * 8)) & 0xff;
+  return bytes;
+}
+function doXorCrypt(isEncrypt) {
+  const keyBytes = getXorKeyBytes();
+  if (!keyBytes) return;
+  const srcTyp = document.getElementById('srcType').value;
+  const outTyp = document.getElementById('outType').value;
+  const srcText = getCurrentEditorText();
+  if (!srcText.trim()) { showToast('⚠ Vui lòng nhập nội dung cần xử lý', 'error'); return; }
+  loading(true);
+  const t0 = performance.now();
+  setTimeout(() => {
+    try {
+      let inputBytes;
+      if (srcTyp === 'base64') {
+        const wa = CryptoJS.enc.Base64.parse(srcText.trim());
+        inputBytes = wordArrayToUint8(wa);
+      } else if (srcTyp === 'hex') {
+        const hexClean = srcText.replace(/[\s\n]/g, '');
+        if (hexClean.length % 2 !== 0) throw new Error('Hex string phải có số ký tự chẵn');
+        inputBytes = new Uint8Array(hexClean.length / 2);
+        for (let i = 0; i < inputBytes.length; i++) inputBytes[i] = parseInt(hexClean.substr(i * 2, 2), 16);
+      } else {
+        if (!isEncrypt) {
+          const tab = activeTabId ? tabs.find(t => t.id === activeTabId) : null;
+          if (tab && tab.rawBytes && !isJsonViewMode) inputBytes = tab.rawBytes;
+          else {
+            inputBytes = new Uint8Array(srcText.length);
+            for (let i = 0; i < srcText.length; i++) inputBytes[i] = srcText.charCodeAt(i) & 0xFF;
+          }
+        } else {
+          inputBytes = new TextEncoder().encode(srcText);
+        }
+      }
+      if (!inputBytes.length) throw new Error('Dữ liệu đầu vào rỗng');
+      const outBytes = xorBytes(inputBytes, keyBytes);
+      let result = '', useJson = false;
+      if (outTyp === 'Hex') {
+        result = Array.from(outBytes).map(b => b.toString(16).padStart(2,'0').toUpperCase()).join('');
+        if (!result) throw new Error('Kết quả Hex rỗng');
+      } else if (outTyp === 'Base64') {
+        result = CryptoJS.enc.Base64.stringify(uint8ToWordArray(outBytes));
+        if (!result) throw new Error('Kết quả Base64 rỗng');
+      } else {
+        if (isEncrypt) {
+          result = new TextDecoder('latin1').decode(outBytes);
+          if (!result) throw new Error('Kết quả mã hoá rỗng');
+          useJson = false;
+          if (activeTabId) {
+            const _encTab = tabs.find(t => t.id === activeTabId);
+            if (_encTab) { _encTab.rawBytes = outBytes; _encTab.fromEncrypt = true; }
+          }
+        } else {
+          result = new TextDecoder('utf-8', {fatal: false}).decode(outBytes);
+          result = result.replace(/^\uFEFF/, '').replace(/\u0000/g, '').trim();
+          if (!result) throw new Error('Kết quả rỗng sau XOR — kiểm tra lại key hoặc định dạng đầu vào');
+          try { const parsed = JSON.parse(result); result = JSON.stringify(parsed, null, 2); useJson = true; } catch(e) {}
+        }
+      }
+      const elapsed = (performance.now() - t0).toFixed(1);
+      matches = []; matchIndex = 0;
+      document.getElementById('matchCount').textContent = '';
+      document.getElementById('statMatches').textContent = '—';
+      showOutput(result, useJson);
+      document.getElementById('statTime').textContent = elapsed + ' ms';
+      const label = isEncrypt ? 'XOR MÃ HOÁ' : 'XOR GIẢI MÃ';
+      const keyPreview = keyBytes.slice(0, 4).map(b => b.toString()).join(',') + (keyBytes.length > 4 ? ',...' : '');
+      addHistory(label + ' [' + keyPreview + ']', result.substring(0, 70));
+      document.getElementById('statusIndicator').innerHTML = '';
+      loading(false);
+      showToast(isEncrypt ? '🔒 Mã hóa thành công' : '🔓 Giải mã thành công', 'success');
+    } catch(err) {
+      loading(false); clearOutput();
+      showToast('⚠ XOR: ' + err.message, 'error', 4000);
+    }
+  }, 40);
+}
+document.getElementById('xorKeyInput').addEventListener('input', updateXorKeyPreview);
+
+// ═══════════════════════════════════════════════
+//  EDITOR HELPERS
+// ═══════════════════════════════════════════════
+function getCurrentEditorText() {
+  if (isJsonViewMode) {
+    const jdiv = document.getElementById('outputJson');
+    return jdiv.innerText || jdiv.textContent || lastRawResult;
+  }
+  return document.getElementById('editor').value;
+}
+function syncJsonViewContent() {
+  if (isJsonViewMode) {
+    const jdiv = document.getElementById('outputJson');
+    const current = jdiv.innerText || jdiv.textContent || '';
+    if (current !== lastRawResult) {
+      lastRawResult = current;
+      if (activeTabId) {
+        const tab = tabs.find(t => t.id === activeTabId);
+        if (tab) { tab.lastRaw = current; tab.content = current; }
+      }
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  KEY BADGE UI
+// ═══════════════════════════════════════════════
+function onKeyInputChange(idx, val) {
+  AUTO_KEYS[idx] = val;
+  const span = document.getElementById('keyBadgeText' + idx);
+  if (span) span.textContent = val || '(trống)';
+}
+function setKeyBadgeState(idx, state) {
+  const badge = document.getElementById('keyBadge' + idx);
+  if (!badge) return;
+  badge.className = 'key-badge';
+  if (state === 'active' || state === 'idle') badge.classList.add('active-key');
+  if (state === 'trying') badge.classList.add('trying-key');
+  if (state === 'success') badge.classList.add('success-key');
+  if (state === 'failed') badge.classList.add('failed-key');
+}
+function resetKeyBadges() {
+  lastUsedKeyIndex = 0;
+  setKeyBadgeState(0, 'active');
+  setKeyBadgeState(1, 'idle');
+  document.getElementById('autoKeyArrow').classList.remove('show');
+  document.getElementById('keyStatusText').textContent = 'Giải mã sẽ tự động thử K1 → K2';
+}
+
+// ═══════════════════════════════════════════════
+//  TOAST / LOADING
+// ═══════════════════════════════════════════════
+function showToast(msg, type, dur) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show ' + (type||'info');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => { t.className=''; }, dur||2800);
+}
+function loading(on) {
+  const b = document.getElementById('loadingBar');
+  if (on) { b.style.width='0%'; setTimeout(()=>b.style.width='60%',50); }
+  else    { b.style.width='100%'; setTimeout(()=>b.style.width='0%',400); }
+}
+
+// ═══════════════════════════════════════════════
+//  WORD WRAP
+// ═══════════════════════════════════════════════
+function toggleWordWrap(cb) {
+  const ed = document.getElementById('editor');
+  const hl = document.getElementById('highlightLayer');
+  if (cb.checked) {
+    ed.style.whiteSpace='pre-wrap'; ed.style.overflowWrap='break-word'; ed.style.wordBreak='break-word';
+    hl.style.whiteSpace='pre-wrap'; hl.style.overflowWrap='break-word'; hl.style.wordBreak='break-word';
+  } else {
+    ed.style.whiteSpace='pre'; ed.style.overflowWrap='unset'; ed.style.wordBreak='normal';
+    hl.style.whiteSpace='pre'; hl.style.overflowWrap='unset'; hl.style.wordBreak='normal';
+  }
+  refreshHighlight();
+}
+
+// ═══════════════════════════════════════════════
+//  MODE / PADDING
+// ═══════════════════════════════════════════════
+function selectMode(m) {
+  currentMode = m;
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  const ivInput=document.getElementById('ivInput'), ivLabel=document.getElementById('ivLabel');
+  ivInput.style.display = m==='ECB'?'none':'';
+  ivLabel.style.display = m==='ECB'?'none':'';
+}
+function selectPad(p) {
+  currentPad = p;
+  document.querySelectorAll('[data-pad]').forEach(b => b.classList.toggle('active', b.dataset.pad === p));
+}
+
+// ═══════════════════════════════════════════════
+//  NAV + TAB NAVIGATION
+// ═══════════════════════════════════════════════
+function pushNav(id) {
+  navHistory = navHistory.slice(0, navIndex + 1);
+  if (navHistory[navHistory.length - 1] !== id) navHistory.push(id);
+  navIndex = navHistory.length - 1;
+}
+function tabGoPrev() {
+  if (!activeTabId || tabs.length <= 1) return;
+  const idx = tabs.findIndex(t => t.id === activeTabId);
+  if (idx > 0) switchTab(tabs[idx - 1].id);
+}
+function tabGoNext() {
+  if (!activeTabId || tabs.length <= 1) return;
+  const idx = tabs.findIndex(t => t.id === activeTabId);
+  if (idx < tabs.length - 1) switchTab(tabs[idx + 1].id);
+}
+function updateNavBtns() {
+  const idx = tabs.findIndex(t => t.id === activeTabId);
+  document.getElementById('tabPrevBtn').disabled = idx <= 0;
+  document.getElementById('tabNextBtn').disabled = idx >= tabs.length - 1;
+}
+
+// ═══════════════════════════════════════════════
+//  TAB SYSTEM
+// ═══════════════════════════════════════════════
+function createTabData(name, content='', fromFile=false, origFileName=null) {
+  return { id: ++tabCounter, name, content, fromFile, origFileName, isJsonView:false, lastRaw:'', lastPretty:'', lastUsedKeyIndex:0, rawBytes:null, lastUsedMethod:null, fromEncrypt:false };
+}
+function addTab(name, content, fromFile, origFileName) {
+  const tab = createTabData(name||'SKIOS.data', content||'', fromFile||false, origFileName||null);
+  tabs.push(tab);
+  renderTabBar();
+  switchTab(tab.id);
+  return tab;
+}
+function removeTab(id) {
+  if (tabs.length <= 1) { showToast('⚠ Không thể xoá tab duy nhất', 'error'); return; }
+  const idx = tabs.findIndex(t => t.id === id);
+  if (idx === -1) return;
+  tabs.splice(idx, 1);
+  navHistory = navHistory.filter(h => h !== id);
+  navIndex = Math.min(navIndex, navHistory.length - 1);
+  if (activeTabId === id) {
+    let nextId = navIndex >= 0 ? navHistory[navIndex] : null;
+    if (!nextId || !tabs.find(t=>t.id===nextId)) nextId = tabs[Math.min(idx, tabs.length-1)].id;
+    _switchTabSilent(nextId);
+    renderTabBar();
+  } else { renderTabBar(); }
+}
+function saveCurrentTabState() {
+  if (!activeTabId) return;
+  const tab = tabs.find(t => t.id === activeTabId);
+  if (!tab) return;
+  syncJsonViewContent();
+  tab.isJsonView = isJsonViewMode;
+  tab.lastRaw    = lastRawResult;
+  tab.lastPretty = lastPrettyResult;
+  tab.content    = isJsonViewMode ? lastRawResult : document.getElementById('editor').value;
+  tab.lastUsedKeyIndex = lastUsedKeyIndex;
+  tab.lastUsedMethod   = lastUsedMethod;
+}
+function switchTab(id) {
+  saveCurrentTabState();
+  activeTabId = id;
+  _restoreTab(id);
+  pushNav(id);
+  renderTabBar();
+  scrollActiveTabIntoView();
+}
+function _switchTabSilent(id) {
+  saveCurrentTabState();
+  activeTabId = id;
+  _restoreTab(id);
+  renderTabBar();
+  scrollActiveTabIntoView();
+}
+function _restoreTab(id) {
+  const tab = tabs.find(t => t.id === id);
+  if (!tab) return;
+  isJsonViewMode = tab.isJsonView;
+  lastRawResult  = tab.lastRaw;
+  lastPrettyResult = tab.lastPretty;
+  lastUsedKeyIndex = tab.lastUsedKeyIndex || 0;
+  lastUsedMethod   = tab.lastUsedMethod   || null;
+  matches=[]; matchIndex=0;
+  document.getElementById('matchCount').textContent='';
+  document.getElementById('statMatches').textContent='—';
+  clearHighlightLayer();
+  document.getElementById('editedBadge').classList.remove('show');
+  if (isJsonViewMode) showOutput(tab.lastRaw, true);
+  else {
+    const ed=document.getElementById('editor'), jdiv=document.getElementById('outputJson');
+    jdiv.style.display='none'; ed.style.display='block';
+    ed.value=tab.content;
+    updateLineNums(); updateStats(); clearHighlightLayer();
+  }
+  document.getElementById('activeTabNameDisplay').textContent = tab.name;
+  updateMethodChip();
+}
+
+// ═══════════════════════════════════════════════
+//  DRAG & DROP REORDER
+// ═══════════════════════════════════════════════
+function onTabDragStart(e, id) {
+  dragSrcId = id; e.dataTransfer.effectAllowed='move';
+  const ghost=document.createElement('div');
+  ghost.style.cssText='position:fixed;top:-999px;left:-999px;width:1px;height:1px;';
+  document.body.appendChild(ghost); e.dataTransfer.setDragImage(ghost,0,0);
+  setTimeout(()=>document.body.removeChild(ghost),0);
+  const el=document.querySelector(`.tab-item[data-tab-id="${id}"]`);
+  if (el) el.classList.add('dragging');
+}
+function onTabDragOver(e, id) {
+  e.preventDefault(); e.dataTransfer.dropEffect='move';
+  if (id===dragSrcId) return;
+  document.querySelectorAll('.tab-item').forEach(el=>el.classList.remove('drag-over-left','drag-over-right'));
+  const el=document.querySelector(`.tab-item[data-tab-id="${id}"]`);
+  if (!el) return;
+  const rect=el.getBoundingClientRect(), mid=rect.left+rect.width/2;
+  if (e.clientX<mid) el.classList.add('drag-over-left');
+  else el.classList.add('drag-over-right');
+}
+function onTabDragLeave(e, id) {
+  const el=document.querySelector(`.tab-item[data-tab-id="${id}"]`);
+  if (el) el.classList.remove('drag-over-left','drag-over-right');
+}
+function onTabDrop(e, targetId) {
+  e.preventDefault();
+  document.querySelectorAll('.tab-item').forEach(el=>el.classList.remove('drag-over-left','drag-over-right','dragging'));
+  if (!dragSrcId||dragSrcId===targetId){dragSrcId=null;return;}
+  const srcIdx=tabs.findIndex(t=>t.id===dragSrcId), tgtIdx=tabs.findIndex(t=>t.id===targetId);
+  if (srcIdx===-1||tgtIdx===-1){dragSrcId=null;return;}
+  const el=document.querySelector(`.tab-item[data-tab-id="${targetId}"]`);
+  const rect=el?el.getBoundingClientRect():null;
+  let insertAfter=tgtIdx;
+  if (rect&&e.clientX>=rect.left+rect.width/2) insertAfter=tgtIdx+(srcIdx<tgtIdx?0:1);
+  else insertAfter=tgtIdx+(srcIdx<tgtIdx?-1:0);
+  const [moved]=tabs.splice(srcIdx,1);
+  tabs.splice(Math.max(0,Math.min(insertAfter,tabs.length)),0,moved);
+  dragSrcId=null; renderTabBar();
+}
+function onTabDragEnd(e) {
+  dragSrcId=null;
+  document.querySelectorAll('.tab-item').forEach(el=>el.classList.remove('dragging','drag-over-left','drag-over-right'));
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER TAB BAR
+// ═══════════════════════════════════════════════
+function renderTabBar() {
+  const list=document.getElementById('tabList');
+  list.innerHTML='';
+  tabs.forEach(tab=>{
+    const item=document.createElement('div');
+    item.className='tab-item'+(tab.id===activeTabId?' active':'');
+    item.dataset.tabId=tab.id;
+    item.draggable=true;
+    item.title=tab.name+(tab.fromFile?' 📄':'')+'  |  Double-click để đổi tên';
+    item.addEventListener('dragstart',(e)=>onTabDragStart(e,tab.id));
+    item.addEventListener('dragover', (e)=>onTabDragOver(e,tab.id));
+    item.addEventListener('dragleave',(e)=>onTabDragLeave(e,tab.id));
+    item.addEventListener('drop',     (e)=>onTabDrop(e,tab.id));
+    item.addEventListener('dragend',  onTabDragEnd);
+    const renameBtn=document.createElement('button');
+    renameBtn.className='tab-rename-btn'; renameBtn.textContent='✏'; renameBtn.title='Đổi tên';
+    renameBtn.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      if (tab.id!==activeTabId) switchTab(tab.id);
+      setTimeout(()=>{ const el=document.querySelector(`.tab-item[data-tab-id="${tab.id}"] .tab-name`); if(el) startRenameTab(tab.id,el); },0);
+    });
+    const nameSpan=document.createElement('span');
+    nameSpan.className='tab-name'; nameSpan.textContent=tab.name;
+    nameSpan.addEventListener('click',()=>switchTab(tab.id));
+    nameSpan.addEventListener('dblclick',(e)=>{ e.stopPropagation(); startRenameTab(tab.id,nameSpan); });
+    const closeBtn=document.createElement('button');
+    closeBtn.className='tab-close'; closeBtn.textContent='×'; closeBtn.title='Đóng tab';
+    closeBtn.addEventListener('click',(e)=>{ e.stopPropagation(); removeTab(tab.id); });
+    item.appendChild(renameBtn); item.appendChild(nameSpan); item.appendChild(closeBtn);
+    list.appendChild(item);
+  });
+  document.getElementById('tabDropdownCount') && (document.getElementById('tabDropdownCount').textContent=tabs.length);
+  const tabFabCnt = document.getElementById('tabFabCount'); if(tabFabCnt) tabFabCnt.textContent=tabs.length;
+  renderTabDropdown();
+  updateNavBtns();
+}
+function startRenameTab(id, nameSpan) {
+  const tab=tabs.find(t=>t.id===id);
+  if (!tab) return;
+  if (document.querySelector('.tab-name-input')) return;
+  const input=document.createElement('input');
+  input.className='tab-name-input'; input.type='text'; input.value=tab.name; input.maxLength=40;
+  nameSpan.replaceWith(input); input.focus(); input.select();
+  const finish=()=>{
+    const newName=input.value.trim()||tab.name;
+    tab.name=newName;
+    if (id===activeTabId) document.getElementById('activeTabNameDisplay').textContent=newName;
+    renderTabBar();
+  };
+  input.addEventListener('blur',finish);
+  input.addEventListener('keydown',(e)=>{
+    if (e.key==='Enter'){e.preventDefault();input.blur();}
+    if (e.key==='Escape'){input.value=tab.name;input.blur();}
+    e.stopPropagation();
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  DROPDOWN
+// ═══════════════════════════════════════════════
+function closeAllTabs() {
+  if (tabs.length <= 1) { showToast('⚠ Chỉ còn 1 tab, không thể đóng tất cả', 'error'); return; }
+  // Keep only first tab, make it active
+  const keepTab = tabs[0];
+  tabs = [keepTab];
+  navHistory = [keepTab.id];
+  navIndex = 0;
+  _switchTabSilent(keepTab.id);
+  renderTabBar();
+  closeTabDropdown();
+  showToast('Đã đóng tất cả tab (trừ tab đầu tiên)', 'info');
+}
+
+function renderTabDropdown() {
+  const menu=document.getElementById('tabDropdownMenu');
+  menu.innerHTML='';
+
+  // ── Sticky top: header + action icons ──
+  const stickyTop=document.createElement('div');
+  stickyTop.className='tab-dd-sticky-top';
+
+  // Header row
+  const header=document.createElement('div');
+  header.className='dd-header';
+  header.innerHTML=`<span>DANH SÁCH TAB</span><span style="color:var(--silver)">${tabs.length} tab</span>`;
+  stickyTop.appendChild(header);
+
+  // Action icons row — 2 buttons side by side, always visible
+  const actionsRow=document.createElement('div');
+  actionsRow.className='tab-dd-actions-row';
+
+  const newTabBtn=document.createElement('button');
+  newTabBtn.className='tab-dd-action-btn new-tab';
+  newTabBtn.title='Tạo tab mới';
+  newTabBtn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Tab mới';
+  newTabBtn.addEventListener('click',(e)=>{
+    e.stopPropagation();
+    addTab();
+    renderTabDropdown(); // refresh list, keep dropdown open — buttons stay fixed at top
+  });
+
+  const closeAllBtn=document.createElement('button');
+  closeAllBtn.className='tab-dd-action-btn close-all';
+  closeAllBtn.title='Đóng tất cả (giữ lại tab đầu tiên)';
+  closeAllBtn.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Đóng tất cả';
+  closeAllBtn.addEventListener('click',(e)=>{ e.stopPropagation(); closeAllTabs(); });
+
+  actionsRow.appendChild(newTabBtn);
+  actionsRow.appendChild(closeAllBtn);
+  stickyTop.appendChild(actionsRow);
+  menu.appendChild(stickyTop);
+
+  // ── Scrollable tab list ──
+  const listScroll=document.createElement('div');
+  listScroll.className='tab-dd-list-scroll';
+
+  tabs.forEach((tab,i)=>{
+    const item=document.createElement('div');
+    item.className='tab-dd-item'+(tab.id===activeTabId?' active':'');
+    item.style.cssText='display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:14px;cursor:pointer;transition:background 0.15s;color:'+(tab.id===activeTabId?'var(--silver-bright)':'var(--dim)')+';font-family:\'Be Vietnam Pro\',sans-serif;border-bottom:1px solid rgba(200,200,200,0.06);min-height:46px;touch-action:manipulation;';
+    const numSpan=document.createElement('span');
+    numSpan.className='dd-num'; numSpan.textContent=i+1;
+    const nameSpan=document.createElement('span');
+    nameSpan.className='dd-name'; nameSpan.innerHTML=escHtml(tab.name)+(tab.fromFile?' 📄':'');
+    nameSpan.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;';
+    const dotSpan=document.createElement('span');
+    dotSpan.className='dd-active-dot'; if(tab.id===activeTabId) dotSpan.style.display='block';
+    // Close button for each tab item
+    const closeBtn=document.createElement('button');
+    closeBtn.style.cssText='background:transparent;border:none;color:var(--dim);cursor:pointer;padding:2px 4px;border-radius:4px;flex-shrink:0;transition:color 0.15s,background 0.15s;display:flex;align-items:center;justify-content:center;width:22px;height:22px;';
+    closeBtn.title='Đóng tab';
+    closeBtn.innerHTML='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+    closeBtn.addEventListener('mouseenter',()=>{ closeBtn.style.color='var(--error)'; closeBtn.style.background='rgba(240,96,96,0.12)'; });
+    closeBtn.addEventListener('mouseleave',()=>{ closeBtn.style.color='var(--dim)'; closeBtn.style.background='transparent'; });
+    closeBtn.addEventListener('click',(e)=>{ e.stopPropagation(); removeTab(tab.id); renderTabDropdown(); });
+    // Rename button for each tab item
+    const renameBtn2=document.createElement('button');
+    renameBtn2.style.cssText='background:transparent;border:none;color:var(--dim);cursor:pointer;padding:2px 4px;border-radius:4px;flex-shrink:0;transition:color 0.15s,background 0.15s;display:flex;align-items:center;justify-content:center;width:22px;height:22px;';
+    renameBtn2.title='Đổi tên tab';
+    renameBtn2.innerHTML='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>';
+    renameBtn2.addEventListener('mouseenter',()=>{ renameBtn2.style.color='var(--cyan)'; renameBtn2.style.background='rgba(34,211,238,0.1)'; });
+    renameBtn2.addEventListener('mouseleave',()=>{ renameBtn2.style.color='var(--dim)'; renameBtn2.style.background='transparent'; });
+    renameBtn2.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      closeTabDropdown();
+      if (tab.id !== activeTabId) switchTab(tab.id);
+      setTimeout(()=>{
+        const tabEl=document.querySelector(`.tab-item[data-tab-id="${tab.id}"] .tab-name`);
+        if(tabEl) startRenameTab(tab.id, tabEl);
+        else {
+          const newName=prompt('Tên tab mới:', tab.name);
+          if(newName&&newName.trim()){
+            tab.name=newName.trim();
+            document.getElementById('activeTabNameDisplay').textContent=tab.name;
+            renderTabBar();
+          }
+        }
+      }, 80);
+    });
+    item.appendChild(numSpan); item.appendChild(nameSpan); item.appendChild(dotSpan); item.appendChild(renameBtn2); item.appendChild(closeBtn);
+    item.addEventListener('click',()=>{
+      switchTab(tab.id);
+      closeTabDropdown();
+      setTimeout(()=>scrollActiveTabIntoView(), 50);
+    });
+    listScroll.appendChild(item);
+  });
+
+  menu.appendChild(listScroll);
+
+  // After re-rendering (e.g. on addTab), scroll list to show active tab
+  requestAnimationFrame(()=>{
+    const activeItem = listScroll.querySelector('.tab-dd-item.active');
+    if (activeItem) activeItem.scrollIntoView({block:'nearest', behavior:'smooth'});
+  });
+}
+function toggleTabDropdown(e) {
+  e.stopPropagation(); dropdownOpen=!dropdownOpen;
+  const menu=document.getElementById('tabDropdownMenu');
+  menu.classList.toggle('open',dropdownOpen);
+  if (dropdownOpen) renderTabDropdown();
+}
+function closeTabDropdown() {
+  dropdownOpen=false;
+  const menu=document.getElementById('tabDropdownMenu');
+  if(menu) menu.classList.remove('open');
+}
+document.addEventListener('click',(e)=>{ if (!e.target.closest('#tabFab')) closeTabDropdown(); });
+function scrollActiveTabIntoView() {
+  const list=document.getElementById('tabList'), container=document.getElementById('tabScrollContainer');
+  const activeEl=list.querySelector('.tab-item.active');
+  if (activeEl) {
+    const left=activeEl.offsetLeft-container.offsetWidth/2+activeEl.offsetWidth/2;
+    container.scrollTo({left,behavior:'smooth'});
+  }
+}
+document.addEventListener('keydown',(e)=>{
+  if (e.altKey&&e.key==='ArrowLeft'){e.preventDefault();tabGoPrev();}
+  if (e.altKey&&e.key==='ArrowRight'){e.preventDefault();tabGoNext();}
+});
+
+// ═══════════════════════════════════════════════
+//  FILE UPLOAD
+// ═══════════════════════════════════════════════
+const dropZone=document.getElementById('dropZone');
+const fileInput=document.getElementById('fileInput');
+dropZone.addEventListener('click',()=>fileInput.click());
+fileInput.addEventListener('change',e=>{ const files=Array.from(e.target.files); if(files.length) loadFiles(files); fileInput.value=''; });
+dropZone.addEventListener('dragover',e=>{ e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop',e=>{ e.preventDefault(); dropZone.classList.remove('drag-over'); const files=Array.from(e.dataTransfer.files); if(files.length) loadFiles(files); });
+document.getElementById('clearFileBtn').addEventListener('click',()=>{
+  document.getElementById('fileInfo').classList.add('hidden');
+  fileInput.value=''; doClear();
+  showToast('File đã được xoá','info');
+});
+function loadFiles(files) {
+  loading(true); let loaded=0;
+  files.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const bytes=new Uint8Array(e.target.result);
+      const txt=new TextDecoder('latin1').decode(bytes);
+      const tab=addTab(file.name,txt,true,file.name);
+      tab.rawBytes=bytes;
+      loaded++;
+      if (loaded===files.length) {
+        loading(false);
+        const lastFile=files[files.length-1], info=document.getElementById('fileInfo');
+        info.classList.remove('hidden');
+        document.getElementById('fileName').textContent=files.length>1?`${files.length} files`:lastFile.name;
+        document.getElementById('fileSize').textContent=fmtBytes(files.reduce((a,f)=>a+f.size,0));
+        document.getElementById('fileDetect').textContent=detectFileType(bytes);
+        showToast(`✅ Đã tải ${files.length} file${files.length>1?'s':''}`, 'success');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+function fmtBytes(n) { if(n<1024) return n+' B'; if(n<1048576) return (n/1024).toFixed(1)+' KB'; return (n/1048576).toFixed(2)+' MB'; }
+function detectFileType(bytes) {
+  if(!bytes||bytes.length<4) return 'unknown';
+  if(bytes[0]===123) return 'JSON / Text';
+  const h=Array.from(bytes.slice(0,4)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(h==='504b0304') return 'ZIP';
+  return 'Binary / Encrypted';
+}
+
+// ═══════════════════════════════════════════════
+//  WORD ARRAY + JSON
+// ═══════════════════════════════════════════════
+function buildWordArray(str, len) {
+  const b=[]; for(let i=0;i<len;i++) b.push(i<str.length?str.charCodeAt(i)&0xff:0);
+  const w=[]; for(let i=0;i<b.length;i+=4) w.push((b[i]<<24)|(b[i+1]<<16)|(b[i+2]<<8)|b[i+3]);
+  return CryptoJS.lib.WordArray.create(w,b.length);
+}
+function onOutTypeChange(sel) {
+  document.getElementById('jsonBadge').classList.toggle('show',sel.value==='JSON'||sel.value==='Utf8');
+  clearOutput();
+}
+function syntaxHighlight(str) {
+  const esc=str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return esc.replace(
+    /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?|[{}\[\],:])/g,
+    match=>{
+      if(/^"/.test(match)) return/:$/.test(match)?`<span class="j-key">${match}</span>`:`<span class="j-str">${match}</span>`;
+      if(/true|false/.test(match)) return`<span class="j-bool">${match}</span>`;
+      if(/null/.test(match)) return`<span class="j-null">${match}</span>`;
+      if(/[{}\[\],:]/.test(match)) return`<span class="j-punct">${match}</span>`;
+      return`<span class="j-num">${match}</span>`;
+    }
+  );
+}
+function isValidJson(str) {
+  if(!str||typeof str!=='string') return false;
+  const s=str.trim(); if(s[0]!=='{'&&s[0]!=='[') return false;
+  try{JSON.parse(s);return true;}catch(e){return false;}
+}
+
+// Wrap each logical line in .json-line div for CSS counter-based line numbers
+function syntaxHighlightLines(str) {
+  return str.split('\n')
+    .map(line => `<div class="json-line">${syntaxHighlight(line) || '\u200b'}</div>`)
+    .join('');
+}
+// Show/hide the external line-number gutter (only used for textarea mode)
+function setLineNumsVisible(show) {
+  const ln = document.getElementById('lineNums');
+  if (ln) ln.style.display = show ? '' : 'none';
+}
+
+// ═══════════════════════════════════════════════
+//  SHOW / CLEAR OUTPUT
+// ═══════════════════════════════════════════════
+function showOutput(text, useJsonViewer) {
+  const ed=document.getElementById('editor'), jdiv=document.getElementById('outputJson');
+  lastRawResult=text; isJsonViewMode=useJsonViewer;
+  document.getElementById('editedBadge').classList.remove('show');
+  if (useJsonViewer) {
+    let pretty=text;
+    try{pretty=JSON.stringify(JSON.parse(text),null,2);}catch(e){}
+    lastPrettyResult=pretty;
+    ed.style.display='none'; jdiv.style.display='block';
+    jdiv.innerHTML=syntaxHighlightLines(pretty);
+    const lines=pretty.split('\n').length;
+    setLineNumsVisible(false);
+    document.getElementById('statLines').textContent=lines;
+    document.getElementById('statChars').textContent=text.length;
+    document.getElementById('statBytes').textContent=new TextEncoder().encode(text).length;
+    clearHighlightLayer();
+  } else {
+    jdiv.style.display='none'; ed.style.display='block';
+    setLineNumsVisible(true);
+    ed.value=text; updateLineNums(); updateStats(); clearHighlightLayer();
+  }
+  if (activeTabId) {
+    const tab=tabs.find(t=>t.id===activeTabId);
+    if(tab){tab.isJsonView=useJsonViewer;tab.lastRaw=lastRawResult;tab.lastPretty=lastPrettyResult;tab.content=useJsonViewer?lastRawResult:text;}
+  }
+}
+function clearOutput() {
+  const ed=document.getElementById('editor'), jdiv=document.getElementById('outputJson');
+  ed.style.display='block'; jdiv.style.display='none'; ed.value=''; jdiv.innerHTML='';
+  lastRawResult=''; lastPrettyResult=''; isJsonViewMode=false;
+  clearHighlightLayer();
+  document.getElementById('editedBadge').classList.remove('show');
+  ['statLines','statChars','statBytes','statSel'].forEach(id=>document.getElementById(id).textContent='0');
+  document.getElementById('statTime').textContent='—';
+  document.getElementById('statMatches').textContent='—';
+}
+
+// ═══════════════════════════════════════════════
+//  HIGHLIGHT LAYER
+// ═══════════════════════════════════════════════
+function isHighlightOn() {
+  const t = document.getElementById('highlightToggle');
+  return !t || t.checked;
+}
+function onHighlightToggle() {
+  if (isHighlightOn()) {
+    // Re-render highlights
+    if (matches.length) {
+      const text = isJsonViewMode ? (lastPrettyResult||lastRawResult) : document.getElementById('editor').value;
+      if (isJsonViewMode) renderJsonViewerHighlight(text, matches, matchIndex);
+      else renderTextareaHighlight(text, matches, matchIndex);
+    }
+  } else {
+    // Clear all highlights
+    document.getElementById('highlightLayer').innerHTML='';
+    document.getElementById('editor').classList.remove('has-highlight');
+    if (isJsonViewMode && lastPrettyResult)
+      document.getElementById('outputJson').innerHTML = syntaxHighlight(lastPrettyResult||lastRawResult);
+  }
+}
+function clearHighlightLayer() {
+  document.getElementById('highlightLayer').innerHTML='';
+  document.getElementById('editor').classList.remove('has-highlight');
+}
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderTextareaHighlight(text, ranges, currentIdx) {
+  const hl = document.getElementById('highlightLayer');
+  const ed = document.getElementById('editor');
+  if (!ranges || !ranges.length || !isHighlightOn()) {
+    hl.innerHTML = ''; ed.classList.remove('has-highlight'); return;
+  }
+  let html = '', pos = 0;
+  for (let i = 0; i < ranges.length; i++) {
+    const { start, end } = ranges[i];
+    html += escapeHtml(text.substring(pos, start));
+    html += `<mark${i===currentIdx?' class="current"':''}>${escapeHtml(text.substring(start, end))}</mark>`;
+    pos = end;
+  }
+  html += escapeHtml(text.substring(pos));
+  hl.innerHTML = html;
+  ed.classList.add('has-highlight');
+  // Sync ngay lập tức (overflow-y:scroll đảm bảo hoạt động đúng trên mọi browser)
+  hl.scrollTop  = ed.scrollTop;
+  hl.scrollLeft = ed.scrollLeft;
+  // Double rAF để đảm bảo sau khi browser layout xong (iOS Safari cần 2 frame)
+  requestAnimationFrame(() => {
+    hl.scrollTop  = ed.scrollTop;
+    hl.scrollLeft = ed.scrollLeft;
+    requestAnimationFrame(() => {
+      hl.scrollTop  = ed.scrollTop;
+      hl.scrollLeft = ed.scrollLeft;
+    });
+  });
+}
+
+function renderJsonViewerHighlight(plainText,ranges,currentIdx) {
+  const jdiv=document.getElementById('outputJson');
+  if(!ranges||!ranges.length||!isHighlightOn()){jdiv.innerHTML=syntaxHighlight(plainText);return;}
+  const OS='\x00MOPEN\x00',OC='\x00MCLOSE\x00',CS='\x00MCOPEN\x00',CC='\x00MCCLOSE\x00';
+  let marked='',pos=0;
+  for(let i=0;i<ranges.length;i++){
+    const{start,end}=ranges[i];
+    marked+=plainText.substring(pos,start);
+    marked+=(i===currentIdx?CS:OS)+plainText.substring(start,end)+(i===currentIdx?CC:OC);
+    pos=end;
+  }
+  marked+=plainText.substring(pos);
+  let hi=syntaxHighlight(marked)
+    .replace(/\x00MOPEN\x00/g,'<mark>').replace(/\x00MCLOSE\x00/g,'</mark>')
+    .replace(/\x00MCOPEN\x00/g,'<mark class="current">').replace(/\x00MCCLOSE\x00/g,'</mark>');
+  jdiv.innerHTML=hi;
+  const cur=jdiv.querySelector('mark.current');
+  if(cur){const top=cur.offsetTop-jdiv.offsetTop;jdiv.scrollTop=top-jdiv.clientHeight/2;}
+}
+function refreshHighlight() {
+  if(!matches.length) return;
+  if(isJsonViewMode) renderJsonViewerHighlight(lastPrettyResult,matches,matchIndex);
+  else renderTextareaHighlight(document.getElementById('editor').value,matches,matchIndex);
+}
+
+// ═══════════════════════════════════════════════
+//  CORE DES DECRYPT
+// ═══════════════════════════════════════════════
+function attemptDecrypt(keyText, ivText, srcText, srcTyp, outTyp) {
+  const keyWA = buildWordArray(keyText, 8);
+  const ivWA  = buildWordArray(ivText || '', 8);
+  const modeMap = {ECB:CryptoJS.mode.ECB,CBC:CryptoJS.mode.CBC,CTR:CryptoJS.mode.CTR,OFB:CryptoJS.mode.OFB,CFB:CryptoJS.mode.CFB};
+  const padMap  = {Pkcs7:CryptoJS.pad.Pkcs7,ZeroPadding:CryptoJS.pad.ZeroPadding,NoPadding:CryptoJS.pad.NoPadding,AnsiX923:CryptoJS.pad.AnsiX923,Iso10126:CryptoJS.pad.Iso10126};
+  const opts = {mode:modeMap[currentMode]||CryptoJS.mode.ECB, padding:padMap[currentPad]||CryptoJS.pad.Pkcs7};
+  if (currentMode !== 'ECB') opts.iv = ivWA;
+  let cipherParam;
+  if (srcTyp === 'base64') cipherParam = CryptoJS.lib.CipherParams.create({ciphertext: CryptoJS.enc.Base64.parse(srcText.trim())});
+  else if (srcTyp === 'hex') cipherParam = CryptoJS.lib.CipherParams.create({ciphertext: CryptoJS.enc.Hex.parse(srcText.replace(/\s/g,''))});
+  else {
+    try { cipherParam = CryptoJS.lib.CipherParams.create({ciphertext: CryptoJS.enc.Base64.parse(srcText.trim())}); }
+    catch(e) { cipherParam = CryptoJS.lib.CipherParams.create({ciphertext: CryptoJS.enc.Hex.parse(srcText.replace(/\s/g,''))}); }
+  }
+  const dec = CryptoJS.DES.decrypt(cipherParam, keyWA, opts);
+  let result = '', useJson = false;
+  if (outTyp === 'Hex') { result = dec.toString(CryptoJS.enc.Hex).toUpperCase(); if (!result) throw new Error('empty'); }
+  else if (outTyp === 'Utf8') { result = dec.toString(CryptoJS.enc.Utf8); if (!result) throw new Error('empty'); useJson = isValidJson(result); }
+  else if (outTyp === 'JSON') {
+    const b64 = dec.toString(CryptoJS.enc.Base64);
+    if (!b64) throw new Error('empty');
+    result = JSON.stringify({algorithm:'DES',mode:currentMode,padding:currentPad,operation:'decrypt',inputEncoding:srcTyp,outputEncoding:'base64',result:b64,timestamp:new Date().toISOString()},null,2);
+    useJson = true;
+  } else { result = dec.toString(CryptoJS.enc.Base64); if (!result) throw new Error('empty'); }
+  return { result, useJson };
+}
+
+// ═══════════════════════════════════════════════
+//  MAIN DES CRYPTO
+// ═══════════════════════════════════════════════
+function doCrypt(isEncrypt) {
+  const ivText  = document.getElementById('ivInput').value;
+  const srcTyp  = document.getElementById('srcType').value;
+  const outTyp  = document.getElementById('outType').value;
+  let srcText = getCurrentEditorText();
+  if (!srcText.trim()) { showToast('⚠ Vui lòng nhập nội dung cần xử lý', 'error'); return; }
+  loading(true);
+  const t0 = performance.now();
+  setTimeout(() => {
+    try {
+      const modeMap = {ECB:CryptoJS.mode.ECB,CBC:CryptoJS.mode.CBC,CTR:CryptoJS.mode.CTR,OFB:CryptoJS.mode.OFB,CFB:CryptoJS.mode.CFB};
+      const padMap  = {Pkcs7:CryptoJS.pad.Pkcs7,ZeroPadding:CryptoJS.pad.ZeroPadding,NoPadding:CryptoJS.pad.NoPadding,AnsiX923:CryptoJS.pad.AnsiX923,Iso10126:CryptoJS.pad.Iso10126};
+      if (isEncrypt) {
+        const keyIdx  = lastUsedKeyIndex;
+        const keyText = AUTO_KEYS[keyIdx];
+        if (!keyText) { loading(false); showToast(`⚠ KEY ${keyIdx+1} chưa được nhập`, 'error'); return; }
+        const keyWA = buildWordArray(keyText, 8);
+        const ivWA  = buildWordArray(ivText || '', 8);
+        const opts  = {mode:modeMap[currentMode]||CryptoJS.mode.ECB, padding:padMap[currentPad]||CryptoJS.pad.Pkcs7};
+        if (currentMode !== 'ECB') opts.iv = ivWA;
+        let srcWA;
+        if (srcTyp === 'utf8') srcWA = CryptoJS.enc.Utf8.parse(srcText);
+        else if (srcTyp === 'base64') srcWA = CryptoJS.enc.Base64.parse(srcText.trim());
+        else srcWA = CryptoJS.enc.Hex.parse(srcText.replace(/\s/g,''));
+        const enc = CryptoJS.DES.encrypt(srcWA, keyWA, opts);
+        let result = '', useJson = false;
+        if (outTyp === 'Hex') { result = enc.ciphertext.toString(CryptoJS.enc.Hex).toUpperCase(); }
+        else if (outTyp === 'JSON') {
+          result = JSON.stringify({algorithm:'DES',mode:currentMode,padding:currentPad,operation:'encrypt',inputEncoding:srcTyp,outputEncoding:'base64',result:enc.toString(),timestamp:new Date().toISOString()},null,2);
+          useJson = true;
+        } else { result = enc.toString(); }
+        const elapsed = (performance.now() - t0).toFixed(1);
+        matches=[]; matchIndex=0;
+        document.getElementById('matchCount').textContent='';
+        document.getElementById('statMatches').textContent='—';
+        showOutput(result, useJson);
+        document.getElementById('statTime').textContent = elapsed + ' ms';
+        addHistory(`MÃ HOÁ DES [K${keyIdx+1}:${keyText}]`, result.substring(0,70));
+        document.getElementById('statusIndicator').innerHTML = '';
+        loading(false);
+        showToast('🔒 Mã hóa thành công', 'success');
+        resetKeyBadges();
+      } else {
+        const keys = AUTO_KEYS.filter(k => k && k.trim());
+        if (!keys.length) { loading(false); showToast('⚠ Chưa có KEY nào được cấu hình', 'error'); return; }
+        let successKey = null, successResult = null, successJson = false;
+        for (let i = 0; i < AUTO_KEYS.length; i++) setKeyBadgeState(i, 'idle');
+        for (let ki = 0; ki < keys.length; ki++) {
+          const keyText = keys[ki];
+          setKeyBadgeState(ki, 'trying');
+          document.getElementById('keyStatusText').textContent = `Đang thử KEY ${ki+1}: "${keyText}"...`;
+          if (ki > 0) document.getElementById('autoKeyArrow').classList.add('show');
+          try {
+            const { result, useJson } = attemptDecrypt(keyText, ivText, srcText, srcTyp, outTyp);
+            successKey=keyText; successResult=result; successJson=useJson;
+            setKeyBadgeState(ki, 'success');
+            for (let j=0;j<ki;j++) setKeyBadgeState(j,'failed');
+            document.getElementById('keyStatusText').textContent = `✅ Thành công với KEY ${ki+1}: "${keyText}"`;
+            break;
+          } catch (e) { setKeyBadgeState(ki, 'failed'); }
+        }
+        const elapsed = (performance.now() - t0).toFixed(1);
+        if (successKey !== null) {
+          matches=[]; matchIndex=0;
+          document.getElementById('matchCount').textContent='';
+          document.getElementById('statMatches').textContent='—';
+          const successKeyIdx = AUTO_KEYS.indexOf(successKey);
+          lastUsedKeyIndex = successKeyIdx >= 0 ? successKeyIdx : 0;
+          if (activeTabId) { const tab = tabs.find(t => t.id === activeTabId); if (tab) tab.lastUsedKeyIndex = lastUsedKeyIndex; }
+          showOutput(successResult, successJson);
+          document.getElementById('statTime').textContent = elapsed + ' ms';
+          addHistory('GIẢI MÃ DES [K'+(lastUsedKeyIndex+1)+':'+successKey+']', successResult.substring(0,70));
+          document.getElementById('statusIndicator').innerHTML = '';
+          document.getElementById('keyStatusText').textContent = `✅ Giải mã bằng K${lastUsedKeyIndex+1} — Mã hoá lại sẽ dùng K${lastUsedKeyIndex+1}: "${successKey}"`;
+          loading(false);
+          showToast('🔓 Giải mã thành công', 'success');
+        } else {
+          loading(false); clearOutput();
+          document.getElementById('keyStatusText').textContent = '❌ Tất cả key đều thất bại';
+          showToast('⚠ Tất cả key đều thất bại — kiểm tra Chế độ, Padding, IV', 'error', 5000);
+        }
+      }
+    } catch(err) {
+      loading(false); clearOutput(); resetKeyBadges();
+      showToast('⚠ ' + err.message, 'error', 4000);
+    }
+  }, 60);
+}
+
+// ═══════════════════════════════════════════════
+//  FORMAT / COPY / DOWNLOAD / CLEAR
+// ═══════════════════════════════════════════════
+function doFormat() {
+  const txt = getCurrentEditorText();
+  try{const pretty=JSON.stringify(JSON.parse(txt),null,2);showOutput(pretty,true);showToast('✅ JSON đã được format!','success');addHistory('FORMAT JSON',pretty.substring(0,70));}
+  catch(e){showToast('⚠ Nội dung không phải JSON hợp lệ','error');}
+}
+function getEditorText() { return getCurrentEditorText(); }
+function doCopy() {
+  const text=getEditorText();
+  if(!text||!text.trim()){showToast('Không có nội dung để sao chép','error');return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(()=>showToast('📋 Đã sao chép!','success')).catch(()=>fallbackCopy(text));
+  else fallbackCopy(text);
+}
+function fallbackCopy(text) {
+  try{const ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0;';document.body.appendChild(ta);ta.focus();ta.select();const ok=document.execCommand('copy');document.body.removeChild(ta);showToast(ok?'📋 Đã sao chép!':'⚠ Không thể sao chép',ok?'success':'error');}
+  catch(e){showToast('⚠ Không thể sao chép: '+e.message,'error');}
+}
+function doDownload() {
+  const text=getEditorText();
+  if(!text||!text.trim()){showToast('Không có nội dung để tải xuống','error');return;}
+  let fileName='SKIOS.data';
+  if(activeTabId){const tab=tabs.find(t=>t.id===activeTabId);if(tab){if(tab.fromFile&&tab.origFileName) fileName='mod_'+tab.origFileName;else fileName=tab.name.replace(/[/\\?%*:|"<>]/g,'_');}}
+  try{
+    const curTab=activeTabId?tabs.find(t=>t.id===activeTabId):null;
+    const blob=(curTab&&curTab.fromEncrypt&&curTab.rawBytes&&!isJsonViewMode)
+      ?new Blob([curTab.rawBytes],{type:'application/octet-stream'})
+      :new Blob([text],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},200);showToast('💾 Đã tải xuống: '+fileName,'success');
+  }
+  catch(e){showToast('⚠ Lỗi tải xuống: '+e.message,'error');}
+}
+function doClear() {
+  clearOutput(); matches=[]; matchIndex=0;
+  document.getElementById('matchCount').textContent='';
+  document.getElementById('statMatches').textContent='—';
+  document.getElementById('statusIndicator').innerHTML='';
+  setEditorMode('edit');
+  resetKeyBadges();
+  lastUsedMethod = null;
+  updateMethodChip();
+  if(activeTabId){const tab=tabs.find(t=>t.id===activeTabId);if(tab){tab.content='';tab.isJsonView=false;tab.lastRaw='';tab.lastPretty='';tab.lastUsedMethod=null;tab.fromEncrypt=false;}}
+  showToast('Editor đã được xoá','info');
+}
+
+// ═══════════════════════════════════════════════
+//  SEARCH & REPLACE
+// ═══════════════════════════════════════════════
+function buildRegex() {
+  const q=document.getElementById('searchInput').value;
+  if(!q) return null;
+  const useRegex=document.getElementById('useRegex').checked;
+  const ci=document.getElementById('caseInsensitive').checked;
+  const flags='g'+(ci?'i':'');
+  try{return useRegex?new RegExp(q,flags):new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),flags);}
+  catch(e){showToast('Regex không hợp lệ: '+e.message,'error');return null;}
+}
+function onSearchInput() {
+  const q=document.getElementById('searchInput').value;
+  if(!q){
+    matches=[];matchIndex=0;document.getElementById('matchCount').textContent='';document.getElementById('statMatches').textContent='—';
+    clearHighlightLayer();
+    if(isJsonViewMode) document.getElementById('outputJson').innerHTML=syntaxHighlight(lastPrettyResult);
+    const badge=document.getElementById('searchFabBadge');
+    if(badge) badge.classList.remove('show');
+    return;
+  }
+  doSearch(false);
+}
+function liveSearch(){onSearchInput();}
+function doSearch(scrollNow) {
+  const re=buildRegex();
+  const mc=document.getElementById('matchCount');
+  const searchText=isJsonViewMode?(lastPrettyResult||lastRawResult):document.getElementById('editor').value;
+  if(!re||!searchText){
+    mc.textContent='';document.getElementById('statMatches').textContent='—';
+    clearHighlightLayer();return;
+  }
+  matches=[];let m;re.lastIndex=0;
+  while((m=re.exec(searchText))!==null){
+    matches.push({start:m.index,end:m.index+m[0].length});
+    if(matches.length>5000)break;
+  }
+  matchIndex=0;
+  if(!matches.length){
+    mc.textContent='Không tìm thấy';document.getElementById('statMatches').textContent='0';
+    clearHighlightLayer();
+    if(isJsonViewMode) document.getElementById('outputJson').innerHTML=syntaxHighlight(lastPrettyResult||lastRawResult);
+    showToast('Không tìm thấy kết quả','info');return;
+  }
+  mc.textContent=`${matches.length} kết quả`;
+  document.getElementById('statMatches').textContent=matches.length;
+  const badge=document.getElementById('searchFabBadge');
+  if(badge) badge.classList.add('show');
+  // Always render highlights
+  if(isJsonViewMode) renderJsonViewerHighlight(searchText,matches,matchIndex);
+  else renderTextareaHighlight(searchText,matches,matchIndex);
+  if(scrollNow){ updateMatchCounter(); scrollToMatch(matchIndex,searchText); }
+}
+function scrollToMatch(idx,searchText){
+  if(!matches.length) return;
+  const m=matches[idx];
+  if(!isJsonViewMode){
+    const ed=document.getElementById('editor');
+    const ln=document.getElementById('lineNums');
+    const hl=document.getElementById('highlightLayer');
+    const text=searchText||ed.value;
+    // Render trước để content highlight đã sẵn trong DOM
+    renderTextareaHighlight(text,matches,idx);
+    // setSelectionRange cho browser tự cuộn đến match
+    try{ ed.focus(); ed.setSelectionRange(m.start,m.end); }catch(e){}
+    // Tính scroll thủ công làm fallback (cho các browser không tự scroll)
+    const lineNum=(text.substring(0,m.start).match(/\n/g)||[]).length+1;
+    const lineH=parseFloat(getComputedStyle(ed).lineHeight)||19;
+    const targetScroll=Math.max(0,(lineNum-3)*lineH);
+    // Chỉ set nếu cần (tránh giật trên browser đã tự scroll đúng)
+    if(Math.abs(ed.scrollTop-targetScroll)>lineH*2) ed.scrollTop=targetScroll;
+    // Sync overlay sau khi browser đã settle — dùng double rAF cho iOS
+    requestAnimationFrame(()=>{
+      ln.scrollTop=ed.scrollTop;
+      if(hl){ hl.scrollTop=ed.scrollTop; hl.scrollLeft=ed.scrollLeft; }
+      requestAnimationFrame(()=>{
+        ln.scrollTop=ed.scrollTop;
+        if(hl){ hl.scrollTop=ed.scrollTop; hl.scrollLeft=ed.scrollLeft; }
+      });
+    });
+  } else {
+    renderJsonViewerHighlight(searchText||lastPrettyResult,matches,idx);
+  }
+}
+function updateMatchCounter() {
+  if(!matches.length) return;
+  document.getElementById('matchCount').textContent=`${matchIndex+1} / ${matches.length}`;
+  document.getElementById('statMatches').textContent=matches.length;
+}
+function doNext() {
+  if(!matches.length){doSearch();return;}
+  matchIndex=(matchIndex+1)%matches.length;
+  const text=isJsonViewMode?(lastPrettyResult||lastRawResult):document.getElementById('editor').value;
+  scrollToMatch(matchIndex,text);updateMatchCounter();
+}
+function doPrev() {
+  if(!matches.length){doSearch();return;}
+  matchIndex=(matchIndex-1+matches.length)%matches.length;
+  const text=isJsonViewMode?(lastPrettyResult||lastRawResult):document.getElementById('editor').value;
+  scrollToMatch(matchIndex,text);updateMatchCounter();
+}
+function ensureEditorMode() {
+  if(isJsonViewMode){
+    const currentText = getCurrentEditorText();
+    isJsonViewMode=false;lastRawResult='';lastPrettyResult='';
+    const jdiv=document.getElementById('outputJson'),ed=document.getElementById('editor');
+    jdiv.style.display='none';ed.style.display='block';ed.value=currentText;
+    document.getElementById('editedBadge').classList.remove('show');
+    updateLineNums();updateStats();clearHighlightLayer();
+    showToast('ℹ️ Đã chuyển sang văn bản để thay thế','info');
+  }
+  document.getElementById('editor').removeAttribute('readonly');
+}
+function doReplaceOne() {
+  ensureEditorMode();
+  const ed=document.getElementById('editor');
+  const re=buildRegex(),rep=document.getElementById('replaceInput').value;
+  if(!re) return;
+  if(!matches.length){doSearch();if(!matches.length) return;}
+  const m=matches[matchIndex]; if(!m) return;
+  const prevStart=m.start, repLen=rep.length;
+  ed.value=ed.value.substring(0,m.start)+rep+ed.value.substring(m.end);
+  updateLineNums();updateStats();
+  const re2=buildRegex(); if(!re2) return;
+  const newText=ed.value;
+  matches=[];let mx;re2.lastIndex=0;
+  while((mx=re2.exec(newText))!==null){
+    matches.push({start:mx.index,end:mx.index+mx[0].length});
+    if(matches.length>5000)break;
+  }
+  if(!matches.length){
+    document.getElementById('matchCount').textContent='';
+    document.getElementById('statMatches').textContent='—';
+    showToast('✅ Đã thay thế 1 kết quả','success');return;
+  }
+  document.getElementById('statMatches').textContent=matches.length;
+  const nextStart=prevStart+repLen;
+  let nextIdx=matches.findIndex(mt=>mt.start>=nextStart);
+  if(nextIdx<0) nextIdx=0;
+  matchIndex=nextIdx;
+  scrollToMatch(matchIndex,newText);
+  // Đảm bảo highlight layer đồng bộ sau khi browser layout lại (fix lệch trên mobile)
+  requestAnimationFrame(()=>{
+    const hl=document.getElementById('highlightLayer');
+    const ed=document.getElementById('editor');
+    if(hl&&!isJsonViewMode){ hl.scrollTop=ed.scrollTop; hl.scrollLeft=ed.scrollLeft; }
+  });
+  updateMatchCounter();
+  showToast('✅ Đã thay thế 1 kết quả','success');
+}
+function doReplaceAll() {
+  ensureEditorMode();
+  const ed=document.getElementById('editor');
+  const re=buildRegex(),rep=document.getElementById('replaceInput').value;
+  if(!re) return;
+  const before=ed.value,count=(before.match(re)||[]).length;
+  if(count===0){showToast('Không tìm thấy gì để thay thế','info');return;}
+  ed.value=before.replace(re,rep);
+  updateLineNums();updateStats();
+  matches=[];matchIndex=0;
+  document.getElementById('matchCount').textContent='';
+  document.getElementById('statMatches').textContent='—';
+  document.getElementById('highlightLayer').innerHTML='';
+  ed.classList.remove('has-highlight');
+  const sq=document.getElementById('searchInput').value;
+  if(sq){ doSearch(true); }
+  showToast(`✅ Đã thay thế ${count} kết quả`,'success');
+  addHistory('REPLACE ALL',`"${document.getElementById('searchInput').value}" → "${rep}" (${count}x)`);
+}
+
+// ═══════════════════════════════════════════════
+//  EDITOR TEXTAREA EVENTS
+// ═══════════════════════════════════════════════
+const editor=document.getElementById('editor');
+const lineNums=document.getElementById('lineNums');
+function setEditorValue(v) {
+  editor.value=v;document.getElementById('outputJson').style.display='none';
+  editor.style.display='block';isJsonViewMode=false;
+  document.getElementById('editedBadge').classList.remove('show');
+  clearHighlightLayer();updateLineNums();updateStats();
+}
+function updateLineNums() {
+  const lines=(editor.value||'').split('\n').length;
+  lineNums.innerHTML=Array.from({length:lines},(_,i)=>i+1).join('<br>');
+}
+function updateStats() {
+  const v=editor.value||'';
+  document.getElementById('statLines').textContent=v.split('\n').length;
+  document.getElementById('statChars').textContent=v.length;
+  document.getElementById('statBytes').textContent=new TextEncoder().encode(v).length;
+  document.getElementById('statSel').textContent=editor.selectionEnd-editor.selectionStart;
+}
+editor.addEventListener('input',()=>{
+  updateLineNums();updateStats();
+  if(activeTabId){const tab=tabs.find(t=>t.id===activeTabId);if(tab){tab.content=editor.value;tab.fromEncrypt=false;}}
+  if(document.getElementById('searchInput').value) liveSearch();
+});
+editor.addEventListener('scroll',()=>{
+  lineNums.scrollTop=editor.scrollTop;
+  const hl=document.getElementById('highlightLayer');
+  if(hl){ hl.scrollTop=editor.scrollTop; hl.scrollLeft=editor.scrollLeft; }
+});
+editor.addEventListener('select',updateStats);
+editor.addEventListener('keyup',updateStats);
+editor.addEventListener('mouseup',updateStats);
+editor.addEventListener('keydown',e=>{
+  if(e.key==='Tab'){e.preventDefault();const s=editor.selectionStart,end=editor.selectionEnd;editor.value=editor.value.substring(0,s)+'  '+editor.value.substring(end);editor.selectionStart=editor.selectionEnd=s+2;updateLineNums();}
+  if((e.ctrlKey||e.metaKey)&&e.key==='f'){e.preventDefault();if(!searchOpen)toggleSearch();}
+});
+document.getElementById('outputJson').addEventListener('input', () => {
+  if (isJsonViewMode) {
+    document.getElementById('editedBadge').classList.add('show');
+    const jdiv = document.getElementById('outputJson');
+    lastRawResult = jdiv.innerText || jdiv.textContent || '';
+    if (activeTabId) {
+      const tab = tabs.find(t => t.id === activeTabId);
+      if (tab) { tab.lastRaw = lastRawResult; tab.content = lastRawResult; tab.fromEncrypt = false; }
+    }
+  }
+});
+document.getElementById('outputJson').addEventListener('scroll',function(){ lineNums.scrollTop=this.scrollTop; });
+
+// ═══════════════════════════════════════════════
+//  HISTORY (stub)
+// ═══════════════════════════════════════════════
+function addHistory(action, preview) {}
+function renderHistory() {}
+function clearHistory() { showToast('Đã xoá lịch sử','info'); }
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ═══════════════════════════════════════════════
+//  EDITOR MODE
+// ═══════════════════════════════════════════════
+function setEditorMode(mode) {
+  // Always stay in edit mode
+  editorMode = 'edit';
+  const ed = document.getElementById('editor');
+  if (ed) { ed.removeAttribute('readonly'); ed.setAttribute('tabindex','0'); }
+}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+selectMode('CBC');
+selectPad('Pkcs7');
+addTab('SKIOS.data','',false,null);
+updateLineNums();
+updateStats();
+renderHistory();
+document.getElementById('jsonBadge').classList.add('show');
+toggleWordWrap(document.getElementById('wordWrap'));
+resetKeyBadges();
+updateXorKeyPreview();
+updateMethodChip();
+
+// ═══════════════════════════════════════════════
+//  HEIGHT LOCK
+// ═══════════════════════════════════════════════
+(function() {
+  const wrapper = document.querySelector('.tab-editor-wrapper');
+  if (!wrapper) return;
+  const RATIO = 0.93, MIN_H = 1200;
+  let lastWidth  = window.innerWidth;
+  let baseHeight = window.innerHeight;
+  function applyHeight(h) {
+    wrapper.style.height = Math.max(Math.round(h * RATIO), MIN_H) + 'px';
+  }
+  applyHeight(baseHeight);
+  window.addEventListener('resize', () => {
+    const w = window.innerWidth;
+    if (w !== lastWidth) { lastWidth=w; baseHeight=window.innerHeight; applyHeight(baseHeight); }
+  });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => { lastWidth=window.innerWidth; baseHeight=window.innerHeight; applyHeight(baseHeight); }, 500);
+  });
+})();
+
+// ═══════════════════════════════════════════════
+//  TAB LIST FAB — press state + ripple
+// ═══════════════════════════════════════════════
+(function initTabFAB() {
+  const wrapper = document.getElementById('tabFab');
+  const hitBtn  = document.getElementById('tabFabHitBtn');
+  if (!wrapper || !hitBtn) return;
+
+  function setPressed(on) { wrapper.classList.toggle('tab-fab-pressed', on); }
+  hitBtn.addEventListener('mousedown',   () => setPressed(true));
+  hitBtn.addEventListener('mouseup',     () => setPressed(false));
+  hitBtn.addEventListener('mouseleave',  () => setPressed(false));
+  hitBtn.addEventListener('touchstart',  () => setPressed(true),  {passive:true});
+  hitBtn.addEventListener('touchend',    () => setPressed(false), {passive:true});
+  hitBtn.addEventListener('touchcancel', () => setPressed(false), {passive:true});
+
+  hitBtn.addEventListener('click', (e) => {
+    const rect = hitBtn.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.className = 'lm-ripple';
+    ripple.style.left = (e.clientX - rect.left) + 'px';
+    ripple.style.top  = (e.clientY - rect.top)  + 'px';
+    hitBtn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 700);
+  });
+})();
+
+// ═══════════════════════════════════════════════════════════════
+//  LIQUID METAL FAB — interactions + WebGL shader
+//  Ref: jolyui.dev/docs/components/buttons/liquid-metal-button
+// ═══════════════════════════════════════════════════════════════
+(function initLiquidMetalFAB() {
+  const wrapper = document.getElementById('searchFab');
+  const hitBtn  = document.getElementById('lmHitBtn');
+  if (!wrapper || !hitBtn) return;
+
+  // ── Press state ──────────────────────────────
+  function setPressed(on) { wrapper.classList.toggle('lm-pressed', on); }
+  hitBtn.addEventListener('mousedown',  () => setPressed(true));
+  hitBtn.addEventListener('mouseup',    () => setPressed(false));
+  hitBtn.addEventListener('mouseleave', () => setPressed(false));
+  hitBtn.addEventListener('touchstart', () => setPressed(true),  {passive:true});
+  hitBtn.addEventListener('touchend',   () => setPressed(false), {passive:true});
+  hitBtn.addEventListener('touchcancel',() => setPressed(false), {passive:true});
+
+  // ── Ripple on click ───────────────────────────
+  hitBtn.addEventListener('click', (e) => {
+    const rect = hitBtn.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const ripple = document.createElement('span');
+    ripple.className = 'lm-ripple';
+    ripple.style.left = x + 'px';
+    ripple.style.top  = y + 'px';
+    hitBtn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 700);
+    // Speed burst on click
+    if (window._lmShaderMount) {
+      window._lmShaderMount.setSpeed?.(2.4);
+      setTimeout(() => {
+        if (window._lmShaderMount)
+          window._lmShaderMount.setSpeed?.(wrapper.classList.contains('active') ? 1 : 0.6);
+      }, 350);
+    }
+  });
+
+  // ── Hover speed ───────────────────────────────
+  hitBtn.addEventListener('mouseenter', () => {
+    if (window._lmShaderMount) window._lmShaderMount.setSpeed?.(1.2);
+  });
+  hitBtn.addEventListener('mouseleave', () => {
+    if (window._lmShaderMount)
+      window._lmShaderMount.setSpeed?.(wrapper.classList.contains('active') ? 1 : 0.6);
+  });
+
+  // ── Load WebGL shader from CDN ────────────────
+  // @paper-design/shaders — same library used by jolyui.dev
+  const SHADER_CDN = 'https://cdn.jsdelivr.net/npm/@paper-design/shaders/dist/index.js';
+  const container  = document.getElementById('lmShaderCanvas');
+  if (!container) return;
+
+  import(SHADER_CDN).then(({ liquidMetalFragmentShader, ShaderMount }) => {
+    window._lmShaderMount = new ShaderMount(
+      container,
+      liquidMetalFragmentShader,
+      {
+        u_repetition : 4,
+        u_softness   : 0.5,
+        u_shiftRed   : 0.3,
+        u_shiftBlue  : 0.3,
+        u_distortion : 0,
+        u_contour    : 0,
+        u_angle      : 45,
+        u_scale      : 8,
+        u_shape      : 1,
+        u_offsetX    : 0.1,
+        u_offsetY    : -0.1,
+      },
+      undefined,
+      0.6   // initial speed
+    );
+    // Mark as ready → remove CSS fallback gradient animation
+    container.classList.add('shader-ready');
+  }).catch(() => {
+    // WebGL unavailable or CDN blocked → keep the CSS animated gradient
+    // No action needed — the fallback CSS already applies
+  });
+})();
+</script>
+<!-- ── QUICK EDIT DROPDOWN ── -->
+<div class="qe-dropdown" id="qeDropdown">
+  <div class="qe-dd-header">QUICK EDIT — SK EDITOR</div>
+  <div class="qe-dd-hint">
+    <div class="qe-dd-hint-row">
+      <span class="qe-dd-hint-tag">FILE</span>
+      <span>Chỉnh sửa trong file <strong style="color:var(--silver);font-weight:700;">com.ChillyRoom.DungeonShooter.ios.vn</strong></span>
+    </div>
+    <div class="qe-dd-hint-row">
+      <span class="qe-dd-hint-tag green">AUTO</span>
+      <span>Bấm vào mục bên dưới — sẽ tự động điền Find &amp; Replace và <strong style="color:var(--green);">bật Regex</strong> trong thanh Search</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  QUICK EDIT
+// ═══════════════════════════════════════════════
+const QUICK_EDITS = [
+  {
+    label: 'Unlock All Hero',
+    find:    '(<key>\\d+_c\\d+_unlock.*\\n.*)false',
+    replace: '$1True'
+  },
+  {
+    label: 'Unlock All Skin',
+    find:    '(<key>\\d+_c\\d+_skin\\d+.*\\n.*>)[+-]?\\d+',
+    replace: '$11'
+  },
+  {
+    label: 'Unlock All Skill Paid',
+    find:    '(<key>\\d+_c_.*_skill_[123]_unlock.*\\n.*<integer>)\\d',
+    replace: '$11'
+  },
+  {
+    label: 'Unlock All Pet',
+    find:    '(<key>\\d+_p\\d+_unlock.*\\n.*)false',
+    replace: '$1True'
+  },
+  {
+    label: 'Max Level',
+    find:    '(<key>\\d+_c\\d+_level+.*\\n.*>)[+-]?\\d+',
+    replace: '$18'
+  },
+];
+
+let qeOpen = false;
+
+function buildQEDropdown() {
+  const dd = document.getElementById('qeDropdown');
+  // Remove old items (keep header + hint = first 2 children)
+  while (dd.children.length > 2) dd.removeChild(dd.lastChild);
+  QUICK_EDITS.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'qe-item';
+    el.innerHTML = `
+      <div class="qe-item-left">
+        <div class="qe-item-name">${item.label}</div>
+        <div class="qe-item-preview">
+          <span>Find:</span> ${item.find.replace(/</g,'&lt;').substring(0,42)}…
+        </div>
+      </div>
+      <svg class="qe-item-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    `;
+    el.addEventListener('click', () => applyQE(item));
+    dd.appendChild(el);
+  });
+}
+
+function positionQEDropdown() {
+  const btn = document.getElementById('qeBtn');
+  const dd  = document.getElementById('qeDropdown');
+  const rect = btn.getBoundingClientRect();
+  const ddW  = 400;
+  const vpW  = window.innerWidth;
+  // Prefer aligning right edge of dropdown to right edge of button
+  let left = rect.right - ddW;
+  if (left < 8) left = 8;
+  if (left + ddW > vpW - 8) left = vpW - ddW - 8;
+  // Open downward; if not enough space open upward
+  const spaceBelow = window.innerHeight - rect.bottom - 8;
+  const ddH = dd.scrollHeight || 360;
+  if (spaceBelow >= ddH || spaceBelow >= 200) {
+    dd.style.top    = (rect.bottom + 6) + 'px';
+    dd.style.bottom = '';
+  } else {
+    dd.style.top    = Math.max(8, rect.top - ddH - 6) + 'px';
+    dd.style.bottom = '';
+  }
+  dd.style.left  = left + 'px';
+  dd.style.width = Math.min(ddW, vpW - 16) + 'px';
+}
+
+function toggleQE(e) {
+  e.stopPropagation();
+  qeOpen = !qeOpen;
+  const btn = document.getElementById('qeBtn');
+  const dd  = document.getElementById('qeDropdown');
+  btn.classList.toggle('open', qeOpen);
+  if (qeOpen) {
+    buildQEDropdown();
+    dd.classList.add('open');
+    positionQEDropdown();
+  } else {
+    dd.classList.remove('open');
+  }
+}
+
+function closeQE() {
+  qeOpen = false;
+  document.getElementById('qeBtn').classList.remove('open');
+  document.getElementById('qeDropdown').classList.remove('open');
+}
+
+function applyQE(item) {
+  // Fill search input
+  const si = document.getElementById('searchInput');
+  const ri = document.getElementById('replaceInput');
+  if (si) si.value = item.find;
+  if (ri) ri.value = item.replace;
+  // Enable Regex mode
+  const regexCb = document.getElementById('useRegex');
+  if (regexCb && !regexCb.checked) { regexCb.checked = true; }
+  // Open search overlay if closed
+  if (!searchOpen) toggleSearch();
+  // Trigger search highlight
+  setTimeout(() => { onSearchInput(); }, 80);
+  closeQE();
+  showToast('⚡ ' + item.label + ' — đã điền Find & Replace', 'success');
+}
+
+// Close on outside click
+document.addEventListener('click', (e) => {
+  if (qeOpen && !e.target.closest('#qeWrap') && !e.target.closest('#qeDropdown')) closeQE();
+});
+// Reposition on scroll/resize
+window.addEventListener('resize', () => { if (qeOpen) positionQEDropdown(); });
+window.addEventListener('scroll', () => { if (qeOpen) positionQEDropdown(); }, { passive: true });
+// Also listen on scrollable containers (e.g. sticky editor)
+document.addEventListener('scroll', () => { if (qeOpen) positionQEDropdown(); }, { passive: true, capture: true });
+</script>
+
+<!-- ── GUIDE OVERLAY ── -->
+<div class="guide-overlay" id="guideOverlay">
+  <div class="guide-modal" id="guideModal">
+    <div class="guide-header">
+      <div class="guide-header-title">HƯỚNG DẪN SỬ DỤNG</div>
+      <button class="guide-close-btn" onclick="closeGuide()" title="Đóng">✕</button>
+    </div>
+    <div class="guide-body">
+
+      <!-- ── CÁCH XÀI SECTION ── -->
+      <div class="guide-section">
+        <div class="guide-section-title">CÁCH XÀI SOUL KNIGHT EDITOR IOS</div>
+<div class="guide-warning">
+  <strong>⚠️ LƯU Ý QUAN TRỌNG:</strong> Để tránh Game sẽ tạo file <code>.new</code> để mã hoá lại toàn bộ — Sau mỗi lần <strong>Upload Save</strong> trong Game cần tiến hành truy cập File:<br><br>
+<code>com.ChillyRoom.DungeonShooter.ios.vn.plist</code><br>
+<span style="color:var(--dim);font-size:13px;">Đường dẫn:</span><br>
+<span class="copy-chip" onclick="copyCode(this)" title="Nhấn để sao chép">
+  <code style="word-break: break-all; overflow-wrap: break-word;">/var/mobile/Containers/Data/Application/com.ChillyRoom.DungeonShooter.ios.vn/Library/Preferences</code>
+  <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+  </svg>
+  <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="20 6 9 17 4 12"/>
+  </svg>
+</span><br><br>
+Sau đó tìm kiếm: <span class="copy-chip" onclick="copyCode(this)" title="Nhấn để sao chép">
+  <code>OpenRijTest</code>
+    <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+    </svg>
+    <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  </span> và thực hiện chỉnh sửa như hình:
+</div>
+
+<style>
+.copy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 200, 0, 0.15);
+  border: 1px solid rgba(255, 200, 0, 0.5);
+  border-radius: 4px;
+  padding: 1px 6px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  vertical-align: middle;
+}
+.copy-chip:hover {
+  background: rgba(255, 200, 0, 0.25);
+}
+.copy-chip.copied {
+  background: rgba(34, 197, 94, 0.15);
+  border-color: rgba(34, 197, 94, 0.5);
+}
+.copy-chip code {
+  background: none;
+  padding: 0;
+  border: none;
+}
+.copy-icon { display: inline; opacity: 0.6; }
+.check-icon { display: none; }
+.copy-chip.copied .copy-icon { display: none; }
+.copy-chip.copied .check-icon { display: inline; }
+</style>
+
+<script>
+function copyCode(el) {
+  const text = el.querySelector('code').innerText;
+
+  el.classList.add('copied');
+  setTimeout(() => el.classList.remove('copied'), 2000);
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text);
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+}
+</script>
+
+        <div class="guide-img-group">
+
+        </div>
+
+        <div class="guide-text">
+          Sau khi sửa, tiến hành <strong>xoá toàn bộ file .new</strong> và xoá đa nhiệm Game <em>(Nếu Có)</em> rồi vào chơi bình thường.
+        </div>
+      </div>
+
+      <div class="guide-divider"></div>
+
+      <!-- ── CHỈNH SỬA PLIST ── -->
+      <div class="guide-section">
+        <div class="guide-section-title"> FILE .PLIST</div>
+        <div class="guide-text">File: <code>com.ChillyRoom.DungeonShooter.ios.vn.plist</code></div>
+
+        <div class="guide-step">
+          <span class="guide-step-num">B1</span>
+          <div class="guide-step-text">
+            Download <strong>Filza</strong> cho iOS 17.0 – 26.0.1 <em>(trừ 18.7.2 – 18.7.7 và iPhone 17)</em>:<br><br>
+            <a class="guide-dl-btn" id="filzaDlBtn" href="#" onclick="downloadFilza(event)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Tải Filza.ipa
+            </a>
+          </div>
+        </div>
+
+<div class="guide-step">
+  <span class="guide-step-num">B2</span>
+  <div class="guide-step-text">
+    Mở Filza và truy cập theo đường dẫn:<br>
+    <span class="copy-chip" onclick="copyCode(this)" title="Nhấn để sao chép">
+      <code style="word-break: break-all; overflow-wrap: break-word;">/var/mobile/Containers/Data/Application/com.ChillyRoom.DungeonShooter.ios.vn/Library/Preferences</code>
+      <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+      </svg>
+      <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </span><br><br>
+    Sau đó làm theo các bước như ảnh:
+  </div>
+</div>
+
+
+        <div class="guide-note">
+          <strong>Lưu ý:</strong> Đối với file <code>.plist</code> — <strong>không cần giải mã hoặc mã hoá</strong>, chỉ cần chỉnh sửa và copy lại.
+        </div>
+      </div>
+
+      <div class="guide-divider"></div>
+
+      <!-- ── CHỈNH SỬA DATA ── -->
+      <div class="guide-section">
+        <div class="guide-section-title">EDIT FILE .DATA</div>
+
+<div class="guide-step-text">
+  Mở Filza và truy cập theo đường dẫn:<br>
+  <span class="copy-chip" onclick="copyCode(this)" title="Nhấn để sao chép">
+    <code style="word-break: break-all; overflow-wrap: break-word;">/var/mobile/Containers/Data/Application/com.ChillyRoom.DungeonShooter.ios.vn/Documents</code>
+    <svg class="copy-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+    </svg>
+    <svg class="check-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+  </span><br><br>
+  Sau đó làm theo các bước như ảnh:
+</div>
+
+        <div class="guide-step">
+          <span class="guide-step-num">B2</span>
+          <div class="guide-step-text">
+            Tải xuống tất cả các file có đuôi <code>.data</code> như hình minh hoạ:
+          </div>
+        </div>
+
+
+
+        <div class="guide-step">
+          <span class="guide-step-num">B3</span>
+          <div class="guide-step-text">
+            Tải tất cả File lên <strong>Website</strong> rồi <strong>Giải Mã</strong> từng File để chỉnh sửa.<br>
+            Sau khi chỉnh sửa xong nhớ <strong>Mã Hoá lại</strong> để copy vào Game.
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /guide-body -->
+  </div><!-- /guide-modal -->
+</div><!-- /guide-overlay -->
+
+<script>
+// ── GUIDE OVERLAY ──
+function openGuide() {
+  document.getElementById('guideOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeGuide() {
+  document.getElementById('guideOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+// Close on backdrop click
+document.getElementById('guideOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeGuide();
+});
+// Close on Escape
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && document.getElementById('guideOverlay').classList.contains('open')) closeGuide();
+});
+
+
+
+</script>
+
+</body>
+</html>
